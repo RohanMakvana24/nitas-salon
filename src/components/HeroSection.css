@@ -1,132 +1,231 @@
-/* ==========================================================================
-   Joie Salon — Redesigned Interactive Editorial Hero
-   Seamless light & dark theme integration with the default 3-zone navbar.
-   ========================================================================== */
+.font-serif-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
 
-.joie-atelier-hero {
+.bridal-heading-gradient {
+  background: linear-gradient(180deg, #3A1624 0%, #9E2B57 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Living Bridal Portrait WebGL Stage */
+.bride-portrait-wrap {
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.bride-portrait-inner {
+  position: relative;
   width: 100%;
-  background:
-    radial-gradient(62% 52% at 78% 36%, rgba(185, 163, 106, 0.14) 0%, rgba(185, 163, 106, 0) 72%),
-    radial-gradient(48% 44% at 16% 82%, rgba(115, 123, 76, 0.14) 0%, rgba(115, 123, 76, 0) 70%),
-    linear-gradient(180deg, #181f18 0%, #212a21 56%, #181f18 100%);
-  color: #f7f5ee;
-  border-bottom: 1px solid rgba(163, 172, 150, 0.2);
+  aspect-ratio: 3 / 4;
 }
 
-html[data-theme="light"] .joie-atelier-hero {
-  background:
-    radial-gradient(58% 54% at 78% 38%, rgba(185, 163, 106, 0.16) 0%, rgba(185, 163, 106, 0) 72%),
-    radial-gradient(46% 42% at 14% 84%, rgba(115, 123, 76, 0.09) 0%, rgba(115, 123, 76, 0) 68%),
-    linear-gradient(180deg, #f7f5ee 0%, #f1eee4 58%, #f7f5ee 100%);
-  color: #222420;
-  border-bottom: 1px solid rgba(163, 172, 150, 0.42);
+.bride-portrait-inner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
-.joie-atelier-hero__grid-lines {
+.bride-gl-canvas {
+  position: absolute;
+  left: -22.5%;
+  top: -22.5%;
+  width: 145%;
+  height: 145%;
+  pointer-events: none;
+}
+
+.bride-props-layer {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.34;
-  background-image: linear-gradient(
-    to right,
-    rgba(163, 172, 150, 0.09) 1px,
-    transparent 1px
-  );
-  background-size: 25% 100%;
-  mask-image: linear-gradient(180deg, transparent 0%, black 22%, black 80%, transparent 100%);
 }
 
-html[data-theme="light"] .joie-atelier-hero__grid-lines {
-  background-image: linear-gradient(
-    to right,
-    rgba(57, 70, 56, 0.06) 1px,
-    transparent 1px
-  );
-  opacity: 0.55;
-}
-
-.joie-atelier-hero__display {
-  font-family: 'Cinzel', Georgia, serif;
-  font-weight: 500;
-  font-size: clamp(2.25rem, 4.1vw, 3.85rem);
-  line-height: 1.08;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-}
-
-.joie-atelier-hero__stage {
-  position: relative;
-  perspective: 1200px;
-}
-
-.joie-atelier-hero__frame {
-  position: relative;
-  overflow: hidden;
-  border-radius: 20px;
-  border: 1px solid rgba(185, 163, 106, 0.3);
-  background: #212a21;
-  box-shadow: 0 28px 64px -22px rgba(12, 18, 12, 0.6);
-  transform-style: preserve-3d;
-  touch-action: pan-y;
-  user-select: none;
-}
-
-html[data-theme="light"] .joie-atelier-hero__frame {
-  border-color: rgba(57, 70, 56, 0.18);
-  background: #ece9df;
-  box-shadow: 0 28px 60px -24px rgba(57, 70, 56, 0.24);
-}
-
-.joie-atelier-hero__pin {
+.bride-prop-butterfly,
+.bride-prop-hand {
   position: absolute;
+  opacity: 0;
+  transition: opacity 0.25s ease;
   transform: translate(-50%, -50%);
-  z-index: 20;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
 }
 
-.joie-atelier-hero__pin-core {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 9999px;
-  border: 1.5px solid rgba(247, 245, 238, 0.92);
-  background: rgba(57, 70, 56, 0.78);
-  color: #f7f5ee;
-  font-size: 11px;
-  font-weight: 600;
-  backdrop-filter: blur(6px);
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 180ms ease,
-    border-color 180ms ease,
-    color 180ms ease;
+.bride-prop-butterfly {
+  width: 7%;
+  fill: #8E254B;
 }
 
-.joie-atelier-hero__pin:hover .joie-atelier-hero__pin-core,
-.joie-atelier-hero__pin[data-active="true"] .joie-atelier-hero__pin-core {
-  transform: scale(1.14);
-  background: #737b4c;
-  border-color: #ffffff;
-  color: #ffffff;
+.bride-prop-butterfly .wing {
+  fill: rgba(242, 185, 204, 0.85);
+  stroke: #8E254B;
+  stroke-width: 0.9;
+  transform-origin: 16px 16px;
+  animation: bridalFlap 0.08s linear infinite alternate;
 }
 
-.joie-atelier-hero__progress-bar {
-  transform-origin: left center;
+.bride-prop-butterfly .wing.r {
+  animation-direction: alternate-reverse;
+}
+
+@keyframes bridalFlap {
+  from {
+    transform: rotate(-18deg);
+  }
+  to {
+    transform: rotate(18deg);
+  }
+}
+
+.bride-prop-hand {
+  width: 11%;
+  fill: #FFF8F9;
+  stroke: #4A1829;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.bride-prop-hand .grab {
+  display: none;
+}
+
+.bride-prop-hand.shut .open {
+  display: none;
+}
+
+.bride-prop-hand.shut .grab {
+  display: block;
+}
+
+@keyframes bridalRibbonScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.bridal-ribbon-track {
+  display: flex;
+  width: max-content;
+  animation: bridalRibbonScroll 36s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .joie-atelier-hero__frame {
-    transform: none !important;
+  .bridal-ribbon-track {
+    animation: none;
+  }
+}
+
+/* Keep the reference studio local to this hero and clear of the existing navbar. */
+.bridal-studio{padding-top:calc(var(--salon-header-h, 74px) + 30px);min-height:820px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;isolation:isolate;scroll-margin-top:0}
+.bridal-studio .font-serif-editorial{font-family:'Cormorant Garamond',Georgia,serif}
+.bridal-studio .bride-portrait-wrap:focus-visible{outline:2px solid #737b4c;outline-offset:8px}
+.bridal-studio button:focus-visible,.bridal-studio a:focus-visible{outline:2px solid #737b4c;outline-offset:4px}
+@media(max-width:1023px){.bridal-studio{height:auto;min-height:100svh;padding-top:76px}.bridal-studio>div:nth-of-type(3){padding-top:26px}}
+@media(prefers-reduced-motion:reduce){.bridal-studio .bride-prop-butterfly .wing{animation:none}}
+@media(max-width:1023px){
+ .bridal-studio{display:flex;flex-direction:column;justify-content:flex-start;padding-top:calc(var(--salon-header-h, 64px) + 32px)}
+ .bridal-studio .studio-grid{display:contents}
+ .bridal-studio .studio-intro{order:1;margin:0 24px;max-width:440px;position:relative;z-index:20}
+ .bridal-studio .studio-portrait{order:2;margin:24px auto 0;max-width:420px}
+ .bridal-studio .studio-settings{order:3;width:calc(100% - 48px);max-width:440px;margin:18px auto 24px;position:relative;z-index:20}
+ .bridal-studio .studio-actions{order:4;padding:0 24px 26px}
+ .bridal-studio>div.rounded-t-full{top:400px;height:600px;bottom:auto}
+ .bridal-studio .studio-intro h1{font-size:clamp(44px,10.8vw,62px)!important}
+}
+@media(min-width:1024px) and (max-width:1199px){
+ .bridal-studio .studio-grid{padding-left:28px;padding-right:28px;grid-template-columns:minmax(0,1fr) 330px minmax(0,1fr);gap:12px}
+ .bridal-studio .studio-grid>div:nth-child(2){width:330px}
+ .bridal-studio .studio-intro h1{font-size:58px!important}
+ .bridal-studio .studio-portrait{width:min(35vw, 410px)}
+}
+
+.studio-settings {
+  width: 100%;
+  max-width: 318px;
+  min-width: 0;
+  justify-self: end;
+}
+
+.studio-panel {
+  overflow: hidden;
+  border: 1px solid #d7d8c3;
+  border-radius: 20px;
+  background: #fffdf6;
+  color: #394638;
+  box-shadow: 0 16px 40px #39463817;
+}
+
+.studio-panel__header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 17px 16px;
+  background: #394638;
+  color: #fffdf6;
+}
+
+.studio-panel__header svg { color: #dfca89; }
+.studio-panel__header h2 { font-size: clamp(22px, 2.1vw, 29px); line-height: 1.05; }
+.studio-panel__body { display: grid; gap: 14px; padding: 16px; }
+.studio-panel label, .studio-panel legend { font-size: 12px; font-weight: 700; }
+.studio-panel legend { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+.studio-panel__swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.studio-panel__lighting { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+
+.studio-panel button {
+  min-height: 38px;
+  padding: 5px;
+  border: 1px solid #dedfce;
+  border-radius: 8px;
+  background: #f8f7ee;
+  color: #394638;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color .18s, border-color .18s, color .18s;
+}
+
+.studio-panel button:hover { border-color: #737b4c; }
+.studio-panel button[aria-pressed="true"] { border-color: #737b4c; background: #e9ebd8; }
+.studio-panel__lighting button[aria-pressed="true"] { background: #394638; color: #fffdf6; }
+.studio-panel__swatches button { display: flex; align-items: center; gap: 5px; text-align: left; }
+.studio-panel__swatches button span { flex: 0 0 15px; height: 15px; border-radius: 50%; border: 1px solid #39463826; }
+.studio-panel__radiance { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px; }
+.studio-panel__radiance output { font-size: 12px; font-variant-numeric: tabular-nums; }
+.studio-panel__radiance input { grid-column: 1 / -1; width: 100%; height: 6px; margin-block: 8px; border-radius: 99px; appearance: none; accent-color: #737b4c; cursor: pointer; }
+.studio-panel__radiance input::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border: 2px solid #fffdf6; border-radius: 50%; background: #737b4c; box-shadow: 0 0 0 1px #737b4c; }
+.studio-panel__radiance input::-moz-range-thumb { width: 12px; height: 12px; border: 2px solid #fffdf6; border-radius: 50%; background: #737b4c; box-shadow: 0 0 0 1px #737b4c; }
+.studio-panel__link { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px; border-top: 1px solid #dedfce; background: #f0efdf; color: #394638; font-size: 12px; font-weight: 700; }
+.studio-panel__link:hover { background: #e9ebd8; }
+/* A more compact first screen keeps the welcome smile in view on phones. */
+@media(max-width:720px){
+ .bridal-studio{padding-top:calc(var(--salon-header-h, 64px) + 24px)}
+ .bridal-studio .studio-intro h1{font-size:clamp(42px,10.5vw,52px)!important}
+ .bridal-studio .studio-intro>div:first-child>div{margin-bottom:13px}
+ .bridal-studio .studio-intro>div:nth-child(3) p{margin-top:14px;font-size:13px}
+ .bridal-studio .studio-intro>div:nth-child(4){margin-top:18px}
+ .bridal-studio .studio-intro>div:nth-child(5){margin-top:17px}
+ .bridal-studio .studio-intro>div:nth-child(5)>div{margin-bottom:8px}
+ .bridal-studio .studio-portrait{margin-top:12px;width:min(94vw,390px)}
+ .bridal-studio>div.rounded-t-full{top:340px;height:550px}
+}
+
+@media (min-width: 1024px) {
+  #main-content #top.bridal-studio {
+    --hero-height: max(860px, 100svh);
+    height: var(--hero-height);
+    padding-top: calc(var(--salon-header-h, 74px) + 36px);
+  }
+
+  .bridal-studio .studio-portrait {
+    width: min(38vw, 606px, calc((var(--hero-height) - var(--salon-header-h, 74px) - 22px) * .75));
   }
 }

@@ -112,7 +112,7 @@ export default function App() {
       />
 
       <main id="main-content" className="flex-1">
-        <HeroSection />
+        <HeroSection revealed={!showIntro} />
 
         <SiteSections />
       </main>
