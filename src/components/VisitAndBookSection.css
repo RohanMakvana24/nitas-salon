@@ -5,12 +5,12 @@
    ========================================================================== */
 
 .salon-visit {
-  --visit-bg: #0c0907;
-  --visit-panel: #17110c;
-  --visit-ink: #f5f6f7;
-  --visit-muted: #bcac99;
-  --visit-line: rgba(255, 255, 255, 0.14);
-  --visit-gold: #cbd5e1;
+  --visit-bg: #181F18;
+  --visit-panel: #212A21;
+  --visit-ink: #F7F5EE;
+  --visit-muted: #A3AC96;
+  --visit-line: rgba(163, 172, 150, 0.2);
+  --visit-gold: #B9A36A;
   width: 100%;
   padding: clamp(54px, 6vw, 92px) 0 clamp(44px, 5vw, 72px);
   background: var(--visit-bg);
@@ -19,12 +19,12 @@
 }
 
 html[data-theme='light'] .salon-visit {
-  --visit-bg: #F5F6F7;
+  --visit-bg: #F7F5EE;
   --visit-panel: #FFFFFF;
-  --visit-ink: #232C3B;
-  --visit-muted: #4B5563;
-  --visit-line: rgba(35, 44, 59, 0.14);
-  --visit-gold: #232C3B;
+  --visit-ink: #222420;
+  --visit-muted: #545A4F;
+  --visit-line: rgba(57, 70, 56, 0.16);
+  --visit-gold: #737B4C;
 }
 
 .salon-visit__inner {
@@ -94,7 +94,7 @@ html[data-theme='light'] .salon-visit {
   overflow: hidden;
   border: 1px solid var(--visit-line);
   border-radius: 18px;
-  background: #efe5d5;
+  background: #ECE9DF;
   isolation: isolate;
 }
 
@@ -276,30 +276,30 @@ html[data-theme='light'] .salon-visit {
 }
 
 .salon-visit__button--solid {
-  border-color: rgba(255, 255, 255, 0.2);
-  background: #232C3B;
-  color: #F8F6F2;
+  border-color: rgba(247, 245, 238, 0.22);
+  background: #737B4C;
+  color: #FFFFFF;
 }
 
 html[data-theme='light'] .salon-visit__button--solid {
-  border-color: #232C3B;
+  border-color: #737B4C;
 }
 
 .salon-visit__button:hover {
-  background: #232C3B;
-  border-color: #232C3B;
-  color: #F8F6F2;
-  box-shadow: 0 8px 24px rgba(35, 44, 59, 0.24);
+  background: #737B4C;
+  border-color: #737B4C;
+  color: #FFFFFF;
+  box-shadow: 0 8px 24px rgba(57, 70, 56, 0.24);
 }
 
 .salon-visit__button--solid:hover {
-  background: #161C26;
-  border-color: #161C26;
+  background: #394638;
+  border-color: #394638;
 }
 
 html[data-theme='dark'] .salon-visit__button--solid:hover {
-  background: #2F3B4F;
-  border-color: rgba(255, 255, 255, 0.35);
+  background: #394638;
+  border-color: rgba(185, 163, 106, 0.45);
 }
 
 .salon-visit__link {
@@ -345,7 +345,7 @@ html[data-theme='dark'] .salon-visit__button--solid:hover {
   border: 1px solid var(--visit-line);
   border-radius: 18px;
   background:
-    radial-gradient(120% 140% at 0% 0%, rgba(35, 44, 59, 0.08) 0%, rgba(35, 44, 59, 0) 58%),
+    radial-gradient(120% 140% at 0% 0%, rgba(115, 123, 76, 0.1) 0%, rgba(115, 123, 76, 0) 58%),
     var(--visit-panel);
 }
 

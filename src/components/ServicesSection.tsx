@@ -111,12 +111,12 @@ export const ServicesSection: React.FC = () => {
     <section
       id="services"
       aria-labelledby="services-heading"
-      className="relative bg-[#0C0907] py-20 md:py-28 border-b border-white/10 overflow-hidden"
+      className="relative bg-[#181F18] py-20 md:py-28 border-b border-[#A3AC96]/20 overflow-hidden"
     >
       {/* Subtle Ambient Radial Glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/2 hidden md:block -translate-x-1/2 w-[900px] h-[380px] rounded-full bg-[#CBD5E1]/[0.05] blur-[100px]"
+        className="pointer-events-none absolute -top-40 left-1/2 hidden md:block -translate-x-1/2 w-[900px] h-[380px] rounded-full bg-[#B9A36A]/[0.07] blur-[100px]"
       />
 
       <div className="site-container relative z-10">
@@ -124,17 +124,17 @@ export const ServicesSection: React.FC = () => {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
           <div>
             <div className="inline-flex items-center gap-2.5 mb-3">
-              <span className={`h-[1px] w-7 ${isLight ? 'bg-[#232C3B]' : 'bg-[#CBD5E1]'}`} />
-              <p className={`font-mono text-xs uppercase tracking-[0.26em] ${isLight ? 'text-[#232C3B]' : 'text-[#CBD5E1]'}`}>
+              <span className={`h-[1px] w-7 ${isLight ? 'bg-[#79543C]' : 'bg-[#B9A36A]'}`} />
+              <p className={`font-mono text-xs uppercase tracking-[0.26em] ${isLight ? 'text-[#79543C]' : 'text-[#B9A36A]'}`}>
                 HAIR, SKIN &amp; BRIDAL MENU · RAJKOT, GUJARAT
               </p>
             </div>
             <BlurRevealHeading
               id="services-heading"
-              className="font-display uppercase text-4xl sm:text-5xl md:text-[3.5rem] text-[#F7F1E8] tracking-[-0.01em] leading-none"
+              className="font-display uppercase text-4xl sm:text-5xl md:text-[3.5rem] text-[#F7F5EE] tracking-[-0.01em] leading-none"
               segments={[
                 { text: 'OUR' },
-                { text: 'SERVICES', className: isLight ? 'text-[#232C3B]' : 'text-[#CBD5E1]' },
+                { text: 'SERVICES', className: isLight ? 'text-[#737B4C]' : 'text-[#B9A36A]' },
               ]}
             />
           </div>
@@ -145,7 +145,7 @@ export const ServicesSection: React.FC = () => {
               role="tablist"
               aria-label="Filter salon services by category"
               className={`grid grid-cols-2 sm:inline-flex sm:flex-wrap items-center gap-1.5 rounded-2xl sm:rounded-full border p-1.5 w-full sm:w-auto self-start lg:self-auto ${
-                isLight ? 'border-[#232C3B]/15 bg-white' : 'border-white/15 bg-[#14171F]'
+                isLight ? 'border-[#A3AC96]/55 bg-[#FFFFFF]' : 'border-[#A3AC96]/25 bg-[#212A21]'
               }`}
             >
               {CATEGORY_TABS.map((tab) => {
@@ -159,10 +159,10 @@ export const ServicesSection: React.FC = () => {
                     onClick={() => { setSelectedCategory(tab.id); setActiveCard(0); resetDrag(); }}
                     className={`px-3 py-2.5 sm:px-4 sm:py-2 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-semibold tracking-[0.03em] sm:tracking-[0.06em] text-center transition-all cursor-pointer focus-ring ${
                       isActive
-                        ? 'bg-[#232C3B] text-[#F8F6F2] shadow-[0_4px_16px_rgba(35,44,59,0.28)]'
+                        ? 'bg-[#737B4C] text-[#FFFFFF] shadow-[0_4px_16px_rgba(57,70,56,0.28)]'
                         : isLight
-                        ? 'text-[#4B5563] hover:text-[#232C3B]'
-                        : 'text-[#B6C0CE] hover:text-[#F5F6F7]'
+                        ? 'text-[#545A4F] hover:text-[#394638]'
+                        : 'text-[#A3AC96] hover:text-[#F7F5EE]'
                     }`}
                   >
                     {tab.label}
@@ -271,24 +271,24 @@ export const ServicesSection: React.FC = () => {
 
         <div className="mt-7 flex flex-col items-center gap-4 md:hidden">
           <div className="flex items-center gap-4">
-            <button type="button" aria-label="Previous service" onClick={() => setActiveCard((activeCard - 1 + visibleServices.length) % visibleServices.length)} className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border focus-ring ${isLight ? 'border-[#232C3B]/25 text-[#232C3B]' : 'border-white/25 text-[#F5F6F7]'}`}><ArrowLeft size={18} strokeWidth={1.5} aria-hidden="true" /></button>
+            <button type="button" aria-label="Previous service" onClick={() => setActiveCard((activeCard - 1 + visibleServices.length) % visibleServices.length)} className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border focus-ring ${isLight ? 'border-[#394638]/30 text-[#394638]' : 'border-[#A3AC96]/35 text-[#F7F5EE]'}`}><ArrowLeft size={18} strokeWidth={1.5} aria-hidden="true" /></button>
             <div className="flex items-center gap-2" aria-label="Choose a service">
               {visibleServices.map((service, index) => (
-                <button key={service.id} type="button" aria-label={`Show ${service.title}`} aria-pressed={activeCard === index} onClick={() => setActiveCard(index)} className={`h-2 rounded-full transition-all duration-300 focus-ring ${activeCard === index ? (isLight ? 'w-7 bg-[#232C3B]' : 'w-7 bg-[#F5F6F7]') : (isLight ? 'w-2 bg-[#232C3B]/25' : 'w-2 bg-white/25')}`} />
+                <button key={service.id} type="button" aria-label={`Show ${service.title}`} aria-pressed={activeCard === index} onClick={() => setActiveCard(index)} className={`h-2 rounded-full transition-all duration-300 focus-ring ${activeCard === index ? (isLight ? 'w-7 bg-[#737B4C]' : 'w-7 bg-[#B9A36A]') : (isLight ? 'w-2 bg-[#A3AC96]' : 'w-2 bg-[#A3AC96]/40')}`} />
               ))}
             </div>
-            <button type="button" aria-label="Next service" onClick={() => setActiveCard((activeCard + 1) % visibleServices.length)} className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border focus-ring ${isLight ? 'border-[#232C3B]/25 text-[#232C3B]' : 'border-white/25 text-[#F5F6F7]'}`}><ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" /></button>
+            <button type="button" aria-label="Next service" onClick={() => setActiveCard((activeCard + 1) % visibleServices.length)} className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border focus-ring ${isLight ? 'border-[#394638]/30 text-[#394638]' : 'border-[#A3AC96]/35 text-[#F7F5EE]'}`}><ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" /></button>
           </div>
-          <p className="text-[10px] uppercase tracking-[0.24em] text-[#C9B8A6]" aria-live="polite">Swipe to explore · {activeCard + 1} / {visibleServices.length}</p>
+          <p className="text-[10px] uppercase tracking-[0.24em] text-[#A3AC96]" aria-live="polite">Swipe to explore · {activeCard + 1} / {visibleServices.length}</p>
         </div>
 
         {/* Bottom Custom Consultation & Direct Booking Strip */}
-        <div className="luxury-card-shadow mt-10 sm:mt-12 rounded-2xl border border-[#232C3B]/15 bg-[#140F0C] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="luxury-card-shadow mt-10 sm:mt-12 rounded-2xl border border-[#A3AC96]/35 bg-[#212A21] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="max-w-2xl">
-            <p className="text-base sm:text-lg font-bold text-[#F7F1E8]">
+            <p className="text-base sm:text-lg font-bold text-[#F7F5EE]">
               Looking for a custom haircut, bridal makeup trial, or skin ritual in Rajkot?
             </p>
-            <p className="text-xs sm:text-sm text-[#C9B8A6] mt-1 leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#A3AC96] mt-1 leading-relaxed">
               Every session at Joie Salon is tailored to your hair texture, skin type, and occasion. Message us on WhatsApp or call our Rajkot ladies salon directly.
             </p>
           </div>
@@ -298,7 +298,7 @@ export const ServicesSection: React.FC = () => {
               href={BUSINESS_INFO.bookingUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl sm:rounded-full bg-[#232C3B] hover:bg-[#161C26] text-[#F8F6F2] border border-white/15 font-bold text-xs uppercase tracking-[0.08em] transition-all shadow-[0_8px_24px_rgba(35,44,59,0.28)] focus-ring"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl sm:rounded-full bg-[#737B4C] hover:bg-[#394638] text-[#FFFFFF] border border-[#737B4C] font-bold text-xs uppercase tracking-[0.08em] transition-all shadow-[0_8px_24px_rgba(57,70,56,0.28)] focus-ring"
             >
               <Calendar className="w-4 h-4 shrink-0" />
               <span className="truncate">Booking</span>
@@ -308,8 +308,8 @@ export const ServicesSection: React.FC = () => {
               href={BUSINESS_INFO.phoneHref}
               className={`inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl sm:rounded-full border font-semibold text-xs uppercase tracking-[0.08em] transition-colors focus-ring ${
                 isLight
-                  ? 'border-[#232C3B]/30 text-[#232C3B] hover:border-[#232C3B]'
-                  : 'border-white/25 text-[#F5F6F7] hover:border-white/60'
+                  ? 'border-[#394638]/35 text-[#394638] hover:border-[#394638] hover:bg-[#ECE9DF]'
+                  : 'border-[#A3AC96]/35 text-[#F7F5EE] hover:border-[#B9A36A]'
               }`}
             >
               <PhoneCall className="w-3.5 h-3.5 shrink-0" />

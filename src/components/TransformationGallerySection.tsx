@@ -26,14 +26,18 @@ export const TransformationGallerySection = () => {
     <section
       id="gallery"
       aria-labelledby="gallery-heading"
-      className="relative overflow-hidden border-b border-white/10 bg-[#0C0907] py-16 sm:py-24"
+      className={`relative overflow-hidden border-b py-16 sm:py-24 transition-colors duration-300 ${
+        isLight
+          ? 'border-[#394638]/12 bg-[#F7F5EE]'
+          : 'border-[#A3AC96]/15 bg-[#181F18]'
+      }`}
     >
       <div className="site-container relative">
         <header className="mb-7 flex flex-col gap-5 sm:mb-9 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p
               className={`mb-3 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] before:h-px before:w-8 before:bg-current ${
-                isLight ? 'text-[#795b3f]' : 'text-[#DFC28C]'
+                isLight ? 'text-[#79543C]' : 'text-[#B9A36A]'
               }`}
             >
               Ladies Lookbook · Rajkot
@@ -41,14 +45,14 @@ export const TransformationGallerySection = () => {
             <BlurRevealHeading
               id="gallery-heading"
               className={`font-display uppercase text-[clamp(26px,7.4vw,39px)] leading-none sm:text-5xl md:text-[3.5rem] ${
-                isLight ? 'text-[#232C3B]' : 'text-[#F5F6F7]'
+                isLight ? 'text-[#222420]' : 'text-[#F7F5EE]'
               }`}
               segments={[
                 { text: 'BEAUTY IN' },
-                { text: 'MOTION', className: isLight ? 'text-[#232C3B]' : 'text-[#CBD5E1]' },
+                { text: 'MOTION', className: isLight ? 'text-[#737B4C]' : 'text-[#B9A36A]' },
               ]}
             />
-            <p className={`mt-4 max-w-xl text-sm leading-relaxed sm:text-base ${isLight ? 'text-[#535a63]' : 'text-[#C9B8A6]'}`}>
+            <p className={`mt-4 max-w-xl text-sm leading-relaxed sm:text-base ${isLight ? 'text-[#545A4F]' : 'text-[#A3AC96]'}`}>
               Explore signature hairstyles, balayage colour, hydra-glow facials, nail art, and bridal looks crafted at Joie Salon.
             </p>
           </div>

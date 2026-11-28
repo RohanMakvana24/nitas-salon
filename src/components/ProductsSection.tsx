@@ -26,14 +26,14 @@ const PRODUCT_CUTOUT: Record<string, string> = {
   'keratin-repair-hair-serum': '/assets/products/joie/keratin-repair-hair-serum.png',
 };
 
-/** Slate charcoal tones so the orbit band morphs subtly within the unified brand palette. */
+/** Harmonized botanical earth & forest tones so the orbit band morphs subtly within the unified brand palette. */
 const PRODUCT_ACCENT: Record<string, string> = {
-  'matte-molding-hair-clay': '#232C3B',
-  'argan-rose-hair-elixir': '#334155',
-  'charcoal-detan-face-scrub': '#1E293B',
-  'sea-salt-volume-spray': '#3B485E',
-  'rose-glow-soothing-mist': '#2A3547',
-  'keratin-repair-hair-serum': '#475569',
+  'matte-molding-hair-clay': '#394638',
+  'argan-rose-hair-elixir': '#737B4C',
+  'charcoal-detan-face-scrub': '#2B362B',
+  'sea-salt-volume-spray': '#79543C',
+  'rose-glow-soothing-mist': '#B9A36A',
+  'keratin-repair-hair-serum': '#4A5745',
 };
 
 const WISHLIST_STORAGE_KEY = 'joie-salon-product-wishlist';
@@ -127,7 +127,7 @@ export const ProductsSection: React.FC = () => {
           kitchen: product.holdOrFinish,
           description: product.description,
           ingredients: product.keyBenefits,
-          accent: PRODUCT_ACCENT[product.id] ?? '#232C3B',
+          accent: PRODUCT_ACCENT[product.id] ?? '#394638',
         };
       }),
     [visibleProducts]
@@ -167,10 +167,10 @@ export const ProductsSection: React.FC = () => {
         <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
             <div className="mb-3 inline-flex items-center gap-2.5">
-              <span className={`h-[1px] w-7 ${isLight ? 'bg-[#232C3B]' : 'bg-[#CBD5E1]'}`} />
+              <span className={`h-[1px] w-7 ${isLight ? 'bg-[#79543C]' : 'bg-[#B9A36A]'}`} />
               <p
                 className={`font-mono text-xs uppercase tracking-[0.26em] ${
-                  isLight ? 'text-[#232C3B]' : 'text-[#CBD5E1]'
+                  isLight ? 'text-[#79543C]' : 'text-[#B9A36A]'
                 }`}
               >
                 SALON ESSENTIALS · RAJKOT, GUJARAT
@@ -179,11 +179,11 @@ export const ProductsSection: React.FC = () => {
             <BlurRevealHeading
               id="products-heading"
               className={`font-display text-4xl uppercase leading-none tracking-[-0.01em] sm:text-5xl md:text-[3.5rem] ${
-                isLight ? 'text-[#232C3B]' : 'text-[#F5F6F7]'
+                isLight ? 'text-[#222420]' : 'text-[#F7F5EE]'
               }`}
               segments={[
                 { text: 'OUR' },
-                { text: 'PRODUCTS', className: isLight ? 'text-[#232C3B]' : 'text-[#CBD5E1]' },
+                { text: 'PRODUCTS', className: isLight ? 'text-[#737B4C]' : 'text-[#B9A36A]' },
               ]}
             />
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-[var(--color-muted-foreground)]">
@@ -196,7 +196,7 @@ export const ProductsSection: React.FC = () => {
             <div
               role="tablist"
               aria-label="Filter salon products by category"
-              className="grid w-full grid-cols-2 items-center gap-1.5 rounded-2xl bg-[var(--color-card)] p-1.5 sm:inline-flex sm:w-auto sm:rounded-full"
+              className="grid w-full grid-cols-2 items-center gap-1.5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-1.5 sm:inline-flex sm:w-auto sm:rounded-full"
             >
               {CATEGORY_TABS.map((tab) => {
                 const isActive = selectedCategory === tab.id;
@@ -209,7 +209,7 @@ export const ProductsSection: React.FC = () => {
                     onClick={() => setSelectedCategory(tab.id)}
                     className={`cursor-pointer rounded-xl px-3 py-2.5 text-center text-[11px] font-semibold tracking-[0.03em] transition-all focus-ring sm:rounded-full sm:px-4 sm:py-2 sm:text-xs sm:tracking-[0.06em] ${
                       isActive
-                        ? 'bg-[#232C3B] text-[#F8F6F2] border border-white/15 shadow-[0_4px_16px_rgba(35,44,59,0.28)]'
+                        ? 'bg-[#737B4C] text-[#FFFFFF] border border-[#737B4C] shadow-[0_4px_16px_rgba(57,70,56,0.28)]'
                         : 'text-[var(--color-muted-foreground)] hover:bg-[var(--color-muted)] hover:text-[var(--color-foreground)]'
                     }`}
                   >
@@ -221,7 +221,7 @@ export const ProductsSection: React.FC = () => {
 
             <p
               className={`inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] ${
-                isLight ? 'text-[#232C3B]' : 'text-[#CBD5E1]'
+                isLight ? 'text-[#79543C]' : 'text-[#B9A36A]'
               }`}
             >
               <MousePointerClick className="h-3.5 w-3.5" aria-hidden="true" />
@@ -260,12 +260,12 @@ export const ProductsSection: React.FC = () => {
         />
 
         {/* Bottom Featured & Booking Strip */}
-        <div className="mt-10 flex flex-col justify-between gap-6 rounded-2xl bg-[var(--color-card)] p-6 shadow-sm sm:mt-12 sm:p-8 lg:flex-row lg:items-center">
+        <div className="mt-10 flex flex-col justify-between gap-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 shadow-sm sm:mt-12 sm:p-8 lg:flex-row lg:items-center">
           <div className="max-w-2xl">
             <div className="flex items-center gap-3">
               <div
                 className={`flex h-12 w-12 items-center justify-center rounded-full ${
-                  isLight ? 'bg-[#232C3B]/10 text-[#232C3B]' : 'bg-white/10 text-[#CBD5E1]'
+                  isLight ? 'bg-[#737B4C]/12 text-[#737B4C]' : 'bg-[#394638] text-[#B9A36A]'
                 }`}
               >
                 <SprayCan className="h-5 w-5" />
@@ -273,7 +273,7 @@ export const ProductsSection: React.FC = () => {
               <div>
                 <p
                   className={`text-[10px] uppercase tracking-[0.2em] ${
-                    isLight ? 'text-[#232C3B]' : 'text-[#CBD5E1]'
+                    isLight ? 'text-[#79543C]' : 'text-[#B9A36A]'
                   }`}
                 >
                   Featured · {activeProduct?.categoryLabel ?? 'Signature collection'}
@@ -300,10 +300,10 @@ export const ProductsSection: React.FC = () => {
             }
             target="_blank"
             rel="noreferrer"
-            className={`inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-xs font-bold uppercase tracking-[0.08em] text-[#F8F6F2] transition-all focus-ring sm:rounded-full ${
+            className={`inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-xs font-bold uppercase tracking-[0.08em] text-[#FFFFFF] transition-all focus-ring sm:rounded-full ${
               isLight
-                ? 'bg-[#232C3B] hover:bg-[#161C26] shadow-[0_8px_24px_rgba(35,44,59,0.24)]'
-                : 'bg-[#232C3B] hover:bg-[#2F3B4F] border border-white/20 shadow-[0_8px_24px_rgba(0,0,0,0.4)]'
+                ? 'bg-[#737B4C] hover:bg-[#394638] shadow-[0_8px_24px_rgba(57,70,56,0.24)]'
+                : 'bg-[#737B4C] hover:bg-[#394638] border border-[#B9A36A]/35 shadow-[0_8px_24px_rgba(0,0,0,0.4)]'
             }`}
           >
             <Calendar className="w-4 h-4 shrink-0" />

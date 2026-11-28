@@ -42,8 +42,8 @@ export function TestimonialsMarquee({
       className={cn(
         'relative w-full overflow-hidden border-y py-20 md:py-28 transition-colors duration-300',
         isLight
-          ? 'bg-[#F5F6F7] border-[#232C3B]/14 text-[#232C3B]'
-          : 'bg-[#0C0907] border-white/10 text-[#F5F6F7]',
+          ? 'bg-[#F7F5EE] border-[#394638]/14 text-[#222420]'
+          : 'bg-[#181F18] border-[#A3AC96]/15 text-[#F7F5EE]',
         className
       )}
     >
@@ -61,13 +61,13 @@ export function TestimonialsMarquee({
               <span
                 className={cn(
                   'h-px w-6',
-                  isLight ? 'bg-[#232C3B]' : 'bg-[#CBD5E1]'
+                  isLight ? 'bg-[#79543C]' : 'bg-[#B9A36A]'
                 )}
               />
               <p
                 className={cn(
                   'font-mono text-[11px] uppercase tracking-[0.26em]',
-                  isLight ? 'text-[#232C3B]' : 'text-[#CBD5E1]'
+                  isLight ? 'text-[#79543C]' : 'text-[#B9A36A]'
                 )}
               >
                 {eyebrow}
@@ -75,7 +75,7 @@ export function TestimonialsMarquee({
               <span
                 className={cn(
                   'h-px w-6',
-                  isLight ? 'bg-[#232C3B]' : 'bg-[#CBD5E1]'
+                  isLight ? 'bg-[#79543C]' : 'bg-[#B9A36A]'
                 )}
               />
             </motion.div>
@@ -86,7 +86,7 @@ export function TestimonialsMarquee({
             text={title}
             className={cn(
               'font-display uppercase text-3xl sm:text-5xl md:text-[3.5rem] font-semibold tracking-[-0.02em] leading-[1.06]',
-              isLight ? 'text-[#232C3B]' : 'text-[#F5F6F7]'
+              isLight ? 'text-[#222420]' : 'text-[#F7F5EE]'
             )}
           />
 
@@ -98,7 +98,7 @@ export function TestimonialsMarquee({
               transition={{ duration: 0.45, delay: 0.35 }}
               className={cn(
                 'max-w-2xl text-sm sm:text-base leading-relaxed',
-                isLight ? 'text-[#4B5563]' : 'text-[#C9B8A6]'
+                isLight ? 'text-[#545A4F]' : 'text-[#A3AC96]'
               )}
             >
               {subtitle}
@@ -133,8 +133,8 @@ export function TestimonialsMarquee({
               className={cn(
                 'inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-6 py-3 text-xs font-bold uppercase tracking-[0.12em] transition-all focus-ring',
                 isLight
-                  ? 'bg-[#232C3B] text-[#F8F6F2] hover:bg-[#161C26] shadow-[0_10px_24px_-12px_rgba(35,44,59,0.55)]'
-                  : 'bg-[#232C3B] text-[#F8F6F2] border border-white/20 hover:bg-[#2F3B4F] shadow-[0_10px_26px_-12px_rgba(0,0,0,0.7)]'
+                  ? 'bg-[#737B4C] text-[#FFFFFF] hover:bg-[#394638] shadow-[0_10px_24px_-12px_rgba(57,70,56,0.5)]'
+                  : 'bg-[#737B4C] text-[#FFFFFF] border border-[#B9A36A]/35 hover:bg-[#394638] shadow-[0_10px_26px_-12px_rgba(0,0,0,0.65)]'
               )}
             >
               <span>{ctaLabel}</span>

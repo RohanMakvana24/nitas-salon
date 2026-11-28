@@ -15,8 +15,8 @@ export const GroomingPackagesSection: React.FC = () => {
       aria-labelledby="packages-heading"
       className={`relative w-full overflow-x-clip py-16 md:py-24 border-b transition-colors duration-300 ${
         isLight
-          ? 'bg-[#F5F6F7] border-[#232C3B]/14'
-          : 'bg-[#0C0907] border-white/10'
+          ? 'bg-[#F7F5EE] border-[#A3AC96]/45'
+          : 'bg-[#181F18] border-[#A3AC96]/20'
       }`}
     >
       <div className="site-container mx-auto max-w-[1200px]">

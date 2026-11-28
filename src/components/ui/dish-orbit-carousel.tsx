@@ -266,7 +266,7 @@ const CSS =
   '.dsh-react{display:flex;gap:12px;margin-top:20px}' +
   '.dsh-wishlist{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:99px;font-size:12px;' +
   'background:color-mix(in oklab,var(--dsh-fg,var(--color-foreground)) 6%,transparent);transition:background .25s}' +
-  '.dsh-wishlist[aria-pressed=true]{color:var(--color-primary);background:color-mix(in oklab,var(--color-primary) 12%,transparent)}' +
+  '.dsh-wishlist[aria-pressed=true]{color:var(--primary,#737B4C);background:color-mix(in oklab,var(--primary,#737B4C) 14%,transparent)}' +
   '.dsh-react .dsh-ico{width:16px;height:16px}' +
   '.dsh-react [aria-pressed=true] .dsh-ico{fill:currentColor}' +
   '.dsh-strip{position:absolute;left:130px;top:362px;width:550px;height:122px;display:flex;align-items:center}' +

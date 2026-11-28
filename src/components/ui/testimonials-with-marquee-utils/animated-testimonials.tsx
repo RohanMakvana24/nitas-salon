@@ -78,14 +78,14 @@ const Canopy = ({
             aria-hidden="true"
             className={cn(
               'pointer-events-none absolute inset-y-0 left-0 z-10 w-10 sm:w-20 md:w-28 bg-gradient-to-r to-transparent',
-              isLight ? 'from-[#F5F6F7]' : 'from-[#0C0907]'
+              isLight ? 'from-[#F7F5EE]' : 'from-[#181F18]'
             )}
           />
           <div
             aria-hidden="true"
             className={cn(
               'pointer-events-none absolute inset-y-0 right-0 z-10 w-10 sm:w-20 md:w-28 bg-gradient-to-l to-transparent',
-              isLight ? 'from-[#F5F6F7]' : 'from-[#0C0907]'
+              isLight ? 'from-[#F7F5EE]' : 'from-[#181F18]'
             )}
           />
         </>
@@ -120,8 +120,8 @@ const TestimonialCard = ({
       className={cn(
         'group/card relative flex w-[300px] sm:w-[356px] md:w-[392px] shrink-0 flex-col justify-between rounded-2xl border p-5 sm:p-6 transition-all duration-300',
         isLight
-          ? 'bg-white border-[#232C3B]/12 shadow-[0_12px_30px_-18px_rgba(35,44,59,0.22)] hover:-translate-y-0.5 hover:border-[#232C3B]/30 hover:shadow-[0_18px_36px_-18px_rgba(35,44,59,0.28)]'
-          : 'bg-[#151210] border-white/12 shadow-[0_16px_36px_-20px_rgba(0,0,0,0.7)] hover:-translate-y-0.5 hover:border-white/25 hover:bg-[#191513]',
+          ? 'bg-[#FFFFFF] border-[#394638]/14 shadow-[0_12px_30px_-18px_rgba(34,36,32,0.18)] hover:-translate-y-0.5 hover:border-[#737B4C]/45 hover:shadow-[0_18px_36px_-18px_rgba(57,70,56,0.24)]'
+          : 'bg-[#212A21] border-[#A3AC96]/18 shadow-[0_16px_36px_-20px_rgba(0,0,0,0.65)] hover:-translate-y-0.5 hover:border-[#B9A36A]/45 hover:bg-[#2B362B]',
         className
       )}
     >
@@ -136,7 +136,7 @@ const TestimonialCard = ({
               referrerPolicy="no-referrer"
               className={cn(
                 'h-11 w-11 shrink-0 rounded-full object-cover border',
-                isLight ? 'border-[#232C3B]/15' : 'border-white/15'
+                isLight ? 'border-[#394638]/18' : 'border-[#A3AC96]/25'
               )}
             />
           ) : (
@@ -145,8 +145,8 @@ const TestimonialCard = ({
               className={cn(
                 'flex h-11 w-11 shrink-0 items-center justify-center rounded-full font-display text-xs font-bold tracking-[0.06em]',
                 isLight
-                  ? 'bg-[#232C3B] text-[#F8F6F2]'
-                  : 'bg-[#232C3B] text-[#F8F6F2] border border-white/20'
+                  ? 'bg-[#394638] text-[#F7F5EE]'
+                  : 'bg-[#737B4C] text-[#FFFFFF] border border-[#B9A36A]/35'
               )}
             >
               {getInitials(testimonial.name)}
@@ -157,7 +157,7 @@ const TestimonialCard = ({
             <h3
               className={cn(
                 'truncate font-display text-[15px] font-semibold tracking-[-0.01em] leading-snug',
-                isLight ? 'text-[#232C3B]' : 'text-[#F5F6F7]'
+                isLight ? 'text-[#222420]' : 'text-[#F7F5EE]'
               )}
             >
               {testimonial.name}
@@ -165,7 +165,7 @@ const TestimonialCard = ({
             <p
               className={cn(
                 'truncate font-mono text-[11px] tracking-[0.04em]',
-                isLight ? 'text-[#5A6475]' : 'text-[#A89B8C]'
+                isLight ? 'text-[#79543C]' : 'text-[#A3AC96]'
               )}
             >
               {testimonial.handle}
@@ -177,8 +177,8 @@ const TestimonialCard = ({
           className={cn(
             'h-4 w-4 shrink-0 mt-1 transition-opacity duration-300',
             isLight
-              ? 'text-[#232C3B]/25 group-hover/card:text-[#232C3B]/55'
-              : 'text-[#CBD5E1]/25 group-hover/card:text-[#CBD5E1]/60'
+              ? 'text-[#737B4C]/35 group-hover/card:text-[#737B4C]/75'
+              : 'text-[#B9A36A]/35 group-hover/card:text-[#B9A36A]/80'
           )}
           aria-hidden="true"
         />
@@ -188,7 +188,7 @@ const TestimonialCard = ({
       <p
         className={cn(
           'mt-4 text-[13.5px] sm:text-sm leading-relaxed',
-          isLight ? 'text-[#363D49]' : 'text-[#D6CEC5]'
+          isLight ? 'text-[#545A4F]' : 'text-[#F7F5EE]/85'
         )}
       >
         &ldquo;{testimonial.description}&rdquo;
@@ -198,7 +198,7 @@ const TestimonialCard = ({
         <div
           className={cn(
             'mt-5 flex items-center gap-0.5 border-t pt-3.5',
-            isLight ? 'border-[#232C3B]/10' : 'border-white/10'
+            isLight ? 'border-[#394638]/12' : 'border-[#A3AC96]/18'
           )}
           aria-label={`${stars} out of 5 stars`}
         >
@@ -207,7 +207,7 @@ const TestimonialCard = ({
               key={idx}
               className={cn(
                 'h-3.5 w-3.5 fill-current',
-                isLight ? 'text-[#232C3B]' : 'text-[#CBD5E1]'
+                isLight ? 'text-[#B9A36A]' : 'text-[#B9A36A]'
               )}
               aria-hidden="true"
             />

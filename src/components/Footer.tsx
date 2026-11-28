@@ -32,7 +32,7 @@ interface FooterProps {
   onOpenInspector?: (tab: 'layers' | 'tokens' | 'docs') => void;
 }
 
-type AmbiencePreset = 'champagne' | 'rose' | 'moonlight';
+type AmbiencePreset = 'olive' | 'champagne' | 'umber';
 type ServiceFocusKey = 'hair' | 'skin' | 'bridal';
 
 interface FooterLinkItem {
@@ -121,34 +121,34 @@ const AMBIENCE_PRESETS: {
   spotlightLight: string;
 }[] = [
   {
+    id: 'olive',
+    label: 'Olive Sage',
+    swatch: '#737B4C',
+    ribbonDark: ['rgba(115, 123, 76, 0.38)', 'rgba(163, 172, 150, 0.24)', 'rgba(185, 163, 106, 0.18)'],
+    ribbonLight: ['rgba(115, 123, 76, 0.26)', 'rgba(57, 70, 56, 0.16)', 'rgba(185, 163, 106, 0.16)'],
+    moteColor: '163, 172, 150',
+    spotlightDark: 'rgba(115, 123, 76, 0.18)',
+    spotlightLight: 'rgba(115, 123, 76, 0.12)',
+  },
+  {
     id: 'champagne',
     label: 'Champagne',
-    swatch: '#E5B96F',
-    ribbonDark: ['rgba(229, 185, 111, 0.34)', 'rgba(217, 163, 75, 0.22)', 'rgba(255, 232, 188, 0.16)'],
-    ribbonLight: ['rgba(166, 115, 40, 0.22)', 'rgba(202, 146, 61, 0.16)', 'rgba(35, 44, 59, 0.1)'],
-    moteColor: '229, 185, 111',
-    spotlightDark: 'rgba(229, 185, 111, 0.14)',
-    spotlightLight: 'rgba(166, 115, 40, 0.1)',
+    swatch: '#B9A36A',
+    ribbonDark: ['rgba(185, 163, 106, 0.34)', 'rgba(115, 123, 76, 0.22)', 'rgba(247, 245, 238, 0.16)'],
+    ribbonLight: ['rgba(185, 163, 106, 0.26)', 'rgba(121, 84, 60, 0.16)', 'rgba(57, 70, 56, 0.11)'],
+    moteColor: '185, 163, 106',
+    spotlightDark: 'rgba(185, 163, 106, 0.16)',
+    spotlightLight: 'rgba(185, 163, 106, 0.12)',
   },
   {
-    id: 'rose',
-    label: 'Rose Silk',
-    swatch: '#E88FA8',
-    ribbonDark: ['rgba(232, 143, 168, 0.3)', 'rgba(229, 185, 111, 0.2)', 'rgba(248, 198, 212, 0.14)'],
-    ribbonLight: ['rgba(190, 92, 124, 0.2)', 'rgba(166, 115, 40, 0.14)', 'rgba(232, 143, 168, 0.14)'],
-    moteColor: '232, 143, 168',
-    spotlightDark: 'rgba(232, 143, 168, 0.14)',
-    spotlightLight: 'rgba(190, 92, 124, 0.1)',
-  },
-  {
-    id: 'moonlight',
-    label: 'Moonlight',
-    swatch: '#94A3B8',
-    ribbonDark: ['rgba(148, 163, 184, 0.32)', 'rgba(226, 232, 240, 0.18)', 'rgba(229, 185, 111, 0.14)'],
-    ribbonLight: ['rgba(51, 65, 85, 0.2)', 'rgba(100, 116, 139, 0.16)', 'rgba(166, 115, 40, 0.1)'],
-    moteColor: '203, 213, 225',
-    spotlightDark: 'rgba(148, 163, 184, 0.15)',
-    spotlightLight: 'rgba(51, 65, 85, 0.1)',
+    id: 'umber',
+    label: 'Warm Umber',
+    swatch: '#79543C',
+    ribbonDark: ['rgba(121, 84, 60, 0.36)', 'rgba(185, 163, 106, 0.22)', 'rgba(163, 172, 150, 0.14)'],
+    ribbonLight: ['rgba(121, 84, 60, 0.22)', 'rgba(185, 163, 106, 0.18)', 'rgba(57, 70, 56, 0.1)'],
+    moteColor: '185, 163, 106',
+    spotlightDark: 'rgba(121, 84, 60, 0.18)',
+    spotlightLight: 'rgba(121, 84, 60, 0.11)',
   },
 ];
 
@@ -171,7 +171,7 @@ export const Footer: React.FC<FooterProps> = ({ theme = 'dark' }) => {
   const wordmarkRef = useRef<HTMLDivElement>(null);
 
   const [inView, setInView] = useState(true);
-  const [ambience, setAmbience] = useState<AmbiencePreset>('rose');
+  const [ambience, setAmbience] = useState<AmbiencePreset>('olive');
   const [serviceFocus, setServiceFocus] = useState<ServiceFocusKey>('hair');
   const [copied, setCopied] = useState(false);
 
@@ -193,7 +193,7 @@ export const Footer: React.FC<FooterProps> = ({ theme = 'dark' }) => {
   const cardGlareY = useMotionValue(50);
   const smoothCardRx = useSpring(cardRotateX, { stiffness: 220, damping: 24 });
   const smoothCardRy = useSpring(cardRotateY, { stiffness: 220, damping: 24 });
-  const cardGlareBg = useMotionTemplate`radial-gradient(circle at ${cardGlareX}% ${cardGlareY}%, rgba(255, 245, 224, 0.16), transparent 62%)`;
+  const cardGlareBg = useMotionTemplate`radial-gradient(circle at ${cardGlareX}% ${cardGlareY}%, rgba(247, 245, 238, 0.16), transparent 62%)`;
 
   const currentPreset = useMemo(
     () => AMBIENCE_PRESETS.find((p) => p.id === ambience) ?? AMBIENCE_PRESETS[0],

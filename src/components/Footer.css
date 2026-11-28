@@ -5,20 +5,20 @@
    ========================================================================== */
 
 .js-footer {
-  --jf-bg: #0c0907;
-  --jf-surface: rgba(24, 19, 16, 0.78);
-  --jf-surface-solid: #181310;
-  --jf-ink: #f7f1e8;
-  --jf-muted: #bfb2a2;
-  --jf-accent: #e5b96f;
-  --jf-accent-ink: #120d08;
-  --jf-line: rgba(229, 185, 111, 0.16);
-  --jf-line-strong: rgba(229, 185, 111, 0.34);
-  --jf-pill-bg: rgba(255, 255, 255, 0.04);
-  --jf-letter-face: #231a15;
-  --jf-letter-edge: #110c09;
-  --jf-letter-rim: rgba(229, 185, 111, 0.36);
-  --jf-letter-glow: rgba(229, 185, 111, 0.25);
+  --jf-bg: #181F18;
+  --jf-surface: rgba(33, 42, 33, 0.84);
+  --jf-surface-solid: #212A21;
+  --jf-ink: #F7F5EE;
+  --jf-muted: #A3AC96;
+  --jf-accent: #B9A36A;
+  --jf-accent-ink: #222420;
+  --jf-line: rgba(163, 172, 150, 0.2);
+  --jf-line-strong: rgba(185, 163, 106, 0.36);
+  --jf-pill-bg: rgba(247, 245, 238, 0.05);
+  --jf-letter-face: #2B362B;
+  --jf-letter-edge: #121812;
+  --jf-letter-rim: rgba(185, 163, 106, 0.42);
+  --jf-letter-glow: rgba(185, 163, 106, 0.28);
 
   position: relative;
   overflow: hidden;
@@ -29,20 +29,20 @@
 }
 
 html[data-theme="light"] .js-footer {
-  --jf-bg: #F5F6F7;
-  --jf-surface: rgba(255, 255, 255, 0.86);
-  --jf-surface-solid: #ffffff;
-  --jf-ink: #232c3b;
-  --jf-muted: #525c6b;
-  --jf-accent: #8f5f19;
-  --jf-accent-ink: #ffffff;
-  --jf-line: rgba(35, 44, 59, 0.12);
-  --jf-line-strong: rgba(35, 44, 59, 0.22);
-  --jf-pill-bg: rgba(35, 44, 59, 0.045);
-  --jf-letter-face: #232c3b;
-  --jf-letter-edge: #121822;
-  --jf-letter-rim: rgba(143, 95, 25, 0.38);
-  --jf-letter-glow: rgba(143, 95, 25, 0.2);
+  --jf-bg: #F7F5EE;
+  --jf-surface: rgba(255, 255, 255, 0.9);
+  --jf-surface-solid: #FFFFFF;
+  --jf-ink: #222420;
+  --jf-muted: #545A4F;
+  --jf-accent: #737B4C;
+  --jf-accent-ink: #FFFFFF;
+  --jf-line: rgba(57, 70, 56, 0.14);
+  --jf-line-strong: rgba(57, 70, 56, 0.24);
+  --jf-pill-bg: rgba(57, 70, 56, 0.05);
+  --jf-letter-face: #394638;
+  --jf-letter-edge: #222420;
+  --jf-letter-rim: rgba(185, 163, 106, 0.48);
+  --jf-letter-glow: rgba(115, 123, 76, 0.24);
 }
 
 /* Real-time interactive Canvas backdrop */
@@ -274,7 +274,7 @@ html[data-theme="light"] .js-footer {
 
 html[data-theme="light"] .js-footer__card {
   box-shadow:
-    0 16px 36px -14px rgba(35, 44, 59, 0.12),
+    0 16px 36px -14px rgba(34, 36, 32, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
@@ -380,8 +380,8 @@ html[data-theme="light"] .js-footer__card {
   margin-top: 16px;
   padding: 11px 18px;
   border-radius: 10px;
-  background: var(--jf-ink);
-  color: var(--jf-bg);
+  background: #737B4C;
+  color: #FFFFFF;
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -394,10 +394,15 @@ html[data-theme="light"] .js-footer__card {
 }
 
 .js-footer__cta:hover {
-  background: var(--jf-accent);
-  color: var(--jf-accent-ink);
+  background: #394638;
+  color: #FFFFFF;
   transform: translateY(-2px);
   box-shadow: 0 12px 24px -8px var(--jf-letter-glow);
+}
+
+html[data-theme="dark"] .js-footer__cta:hover {
+  background: #B9A36A;
+  color: #222420;
 }
 
 .js-footer__cta-icon {
@@ -576,11 +581,11 @@ html[data-theme="light"] .js-footer__card {
 
 html[data-theme="dark"] .js-footer__letter-btn {
   text-shadow:
-    0 1px 0 #090604,
-    0 2px 0 #090604,
-    0 3px 0 #090604,
-    0 4px 0 #090604,
-    0 5px 0 #090604,
+    0 1px 0 #121812,
+    0 2px 0 #121812,
+    0 3px 0 #121812,
+    0 4px 0 #121812,
+    0 5px 0 #121812,
     0 18px 30px rgba(0, 0, 0, 0.65),
     0 0 28px var(--jf-letter-glow);
 }

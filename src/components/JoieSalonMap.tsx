@@ -46,9 +46,9 @@ export const JoieSalonMap: React.FC = () => {
       popupAnchor: [0, -46],
       html: `
         <div style="position:relative;width:44px;height:52px;display:flex;align-items:center;justify-content:center;">
-          <span style="position:absolute;bottom:2px;width:24px;height:24px;border-radius:999px;background:rgba(35,44,59,0.28);animation:ping 2s cubic-bezier(0,0,0.2,1) infinite;"></span>
-          <div style="position:relative;width:36px;height:36px;border-radius:999px 999px 999px 0;transform:rotate(-45deg);background:#232C3B;border:2.5px solid #FFFFFF;box-shadow:0 8px 20px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;">
-            <span style="transform:rotate(45deg);color:#F5F7FA;font-weight:800;font-size:13px;font-family:sans-serif;letter-spacing:-0.02em;">J</span>
+          <span style="position:absolute;bottom:2px;width:24px;height:24px;border-radius:999px;background:rgba(115,123,76,0.34);animation:ping 2s cubic-bezier(0,0,0.2,1) infinite;"></span>
+          <div style="position:relative;width:36px;height:36px;border-radius:999px 999px 999px 0;transform:rotate(-45deg);background:#394638;border:2.5px solid #F7F5EE;box-shadow:0 8px 20px rgba(34,36,32,0.38);display:flex;align-items:center;justify-content:center;">
+            <span style="transform:rotate(45deg);color:#F7F5EE;font-weight:800;font-size:13px;font-family:sans-serif;letter-spacing:-0.02em;">N</span>
           </div>
         </div>
       `,
@@ -58,9 +58,9 @@ export const JoieSalonMap: React.FC = () => {
     marker.bindPopup(
       `
       <div style="font-family:system-ui,-apple-system,sans-serif;min-width:190px;padding:2px 0;">
-        <div style="font-weight:700;font-size:13px;color:#232C3B;letter-spacing:0.03em;">JOIE SALON · FOR LADIES</div>
-        <div style="font-size:11.5px;color:#4B5563;margin-top:3px;line-height:1.4;">Jyoti Nagar Main Road, Near Masoom School, Behind Crystal Mall, Rajkot</div>
-        <div style="font-size:11px;color:#6B7280;margin-top:4px;">Mon–Sun · 10:00 AM – 8:00 PM</div>
+        <div style="font-weight:700;font-size:13px;color:#394638;letter-spacing:0.03em;">JOIE SALON · FOR LADIES</div>
+        <div style="font-size:11.5px;color:#545A4F;margin-top:3px;line-height:1.4;">Jyoti Nagar Main Road, Near Masoom School, Behind Crystal Mall, Rajkot</div>
+        <div style="font-size:11px;color:#79543C;margin-top:4px;">Mon–Sun · 10:00 AM – 8:00 PM</div>
       </div>
       `,
       { closeButton: false }
@@ -103,11 +103,11 @@ export const JoieSalonMap: React.FC = () => {
       <div
         className={`pointer-events-none absolute top-3.5 left-3.5 z-[400] inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-semibold tracking-wide backdrop-blur-md border shadow-sm ${
           isLight
-            ? 'bg-white/90 text-[#232C3B] border-[#232C3B]/15'
-            : 'bg-[#140F0C]/90 text-[#F5F6F7] border-white/15'
+            ? 'bg-[#FFFFFF]/92 text-[#222420] border-[#394638]/18'
+            : 'bg-[#212A21]/92 text-[#F7F5EE] border-[#A3AC96]/25'
         }`}
       >
-        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+        <span className="w-2 h-2 rounded-full bg-[#737B4C] animate-pulse" />
         <span>Jyoti Nagar · Rajkot</span>
       </div>
 
@@ -115,8 +115,8 @@ export const JoieSalonMap: React.FC = () => {
       <div
         className={`absolute bottom-10 right-3.5 z-[400] flex flex-col gap-1.5 p-1 rounded-xl border backdrop-blur-md shadow-md ${
           isLight
-            ? 'bg-white/92 border-[#232C3B]/15 text-[#232C3B]'
-            : 'bg-[#140F0C]/92 border-white/15 text-[#F5F6F7]'
+            ? 'bg-[#FFFFFF]/92 border-[#394638]/18 text-[#222420]'
+            : 'bg-[#212A21]/92 border-[#A3AC96]/25 text-[#F7F5EE]'
         }`}
         role="group"
         aria-label="Map zoom controls"
@@ -126,7 +126,7 @@ export const JoieSalonMap: React.FC = () => {
           onClick={handleZoomIn}
           disabled={zoomLevel >= 19}
           aria-label="Zoom in map"
-          className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-black/5 disabled:opacity-35 transition-colors cursor-pointer"
+          className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-[#737B4C]/12 disabled:opacity-35 transition-colors cursor-pointer"
         >
           <Plus size={15} />
         </button>
@@ -135,17 +135,17 @@ export const JoieSalonMap: React.FC = () => {
           onClick={handleZoomOut}
           disabled={zoomLevel <= 11}
           aria-label="Zoom out map"
-          className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-black/5 disabled:opacity-35 transition-colors cursor-pointer"
+          className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-[#737B4C]/12 disabled:opacity-35 transition-colors cursor-pointer"
         >
           <Minus size={15} />
         </button>
-        <div className={`h-px mx-1 ${isLight ? 'bg-[#232C3B]/10' : 'bg-white/10'}`} />
+        <div className={`h-px mx-1 ${isLight ? 'bg-[#394638]/12' : 'bg-[#A3AC96]/20'}`} />
         <button
           type="button"
           onClick={handleRecenter}
           aria-label="Recenter map on Joie Salon"
           title="Recenter on Joie Salon"
-          className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-black/5 transition-colors cursor-pointer"
+          className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-[#737B4C]/12 transition-colors cursor-pointer"
         >
           <LocateFixed size={14} />
         </button>
@@ -158,8 +158,8 @@ export const JoieSalonMap: React.FC = () => {
         rel="noopener noreferrer"
         className={`absolute bottom-3.5 left-3.5 z-[400] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[11px] font-semibold tracking-wide shadow-md transition-transform hover:-translate-y-0.5 ${
           isLight
-            ? 'bg-[#232C3B] text-[#F8F6F2] hover:bg-[#161C26]'
-            : 'bg-[#232C3B] text-[#F8F6F2] border border-white/20 hover:bg-[#2F3B4F]'
+            ? 'bg-[#737B4C] text-[#FFFFFF] hover:bg-[#394638]'
+            : 'bg-[#737B4C] text-[#FFFFFF] border border-[#B9A36A]/35 hover:bg-[#394638]'
         }`}
       >
         <Navigation size={12} aria-hidden="true" />

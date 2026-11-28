@@ -49,40 +49,40 @@ const CARD_PALETTES: Record<
   }
 > = {
   blue: {
-    base: "bg-sky-50 dark:bg-blue-950",
-    blobA: "bg-blue-500 dark:bg-blue-500",
-    blobB: "bg-sky-200 dark:bg-sky-600",
-    avatarColor: "blue",
+    base: "bg-[#ECE9DF] dark:bg-[#2B362B]",
+    blobA: "bg-[#737B4C] dark:bg-[#737B4C]",
+    blobB: "bg-[#A3AC96] dark:bg-[#394638]",
+    avatarColor: "green",
   },
   purple: {
-    base: "bg-violet-50 dark:bg-violet-950",
-    blobA: "bg-violet-500 dark:bg-violet-500",
-    blobB: "bg-fuchsia-200 dark:bg-fuchsia-600",
-    avatarColor: "purple",
+    base: "bg-[#F3EFE4] dark:bg-[#2D2A24]",
+    blobA: "bg-[#B9A36A] dark:bg-[#B9A36A]",
+    blobB: "bg-[#79543C] dark:bg-[#79543C]",
+    avatarColor: "yellow",
   },
   amber: {
-    base: "bg-amber-50 dark:bg-amber-950",
-    blobA: "bg-amber-500 dark:bg-amber-500",
-    blobB: "bg-yellow-200 dark:bg-yellow-600",
+    base: "bg-[#F4EEE2] dark:bg-[#2E2720]",
+    blobA: "bg-[#B9A36A] dark:bg-[#B9A36A]",
+    blobB: "bg-[#A3AC96] dark:bg-[#79543C]",
     avatarColor: "yellow",
   },
   teal: {
-    base: "bg-teal-50 dark:bg-teal-950",
-    blobA: "bg-teal-500 dark:bg-teal-500",
-    blobB: "bg-emerald-200 dark:bg-emerald-600",
-    avatarColor: "turquoise",
+    base: "bg-[#EAECE4] dark:bg-[#243025]",
+    blobA: "bg-[#737B4C] dark:bg-[#737B4C]",
+    blobB: "bg-[#A3AC96] dark:bg-[#394638]",
+    avatarColor: "green",
   },
   rose: {
-    base: "bg-rose-50 dark:bg-rose-950",
-    blobA: "bg-rose-500 dark:bg-rose-500",
-    blobB: "bg-pink-200 dark:bg-pink-600",
-    avatarColor: "red",
+    base: "bg-[#F2ECE5] dark:bg-[#31251E]",
+    blobA: "bg-[#79543C] dark:bg-[#79543C]",
+    blobB: "bg-[#B9A36A] dark:bg-[#B9A36A]",
+    avatarColor: "orange",
   },
   slate: {
-    base: "bg-slate-100 dark:bg-slate-900",
-    blobA: "bg-slate-400 dark:bg-slate-500",
-    blobB: "bg-zinc-200 dark:bg-zinc-600",
-    avatarColor: "blue",
+    base: "bg-[#ECECE6] dark:bg-[#252E25]",
+    blobA: "bg-[#394638] dark:bg-[#737B4C]",
+    blobB: "bg-[#A3AC96] dark:bg-[#394638]",
+    avatarColor: "green",
   },
 };
 
@@ -176,8 +176,8 @@ function PlanCard({ plan }: { plan: Plan6 }) {
             className={cn(
               "min-h-[44px] w-full rounded-full font-semibold whitespace-nowrap",
               plan.ctaDark
-                ? "bg-foreground text-background hover:bg-foreground/90"
-                : "border border-black/10 bg-white/85 text-foreground shadow-xs backdrop-blur-sm hover:bg-white dark:border-white/15 dark:bg-white/15 dark:text-foreground dark:hover:bg-white/25",
+                ? "bg-[#737B4C] text-[#FFFFFF] hover:bg-[#394638]"
+                : "border border-[#394638]/20 bg-[#FFFFFF]/90 text-[#394638] shadow-xs backdrop-blur-sm hover:bg-[#394638] hover:text-[#FFFFFF] dark:border-[#A3AC96]/30 dark:bg-[#394638] dark:text-[#F7F5EE] dark:hover:bg-[#737B4C]",
             )}
             asChild
           >
@@ -466,7 +466,7 @@ export default function Pricing6({
                 className={cn(
                   "min-h-[38px] cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium whitespace-nowrap shrink-0 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                   isSelected
-                    ? "bg-background text-foreground shadow-sm"
+                    ? "bg-[#737B4C] text-[#FFFFFF] shadow-sm"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >

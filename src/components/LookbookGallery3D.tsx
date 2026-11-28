@@ -215,9 +215,9 @@ function FallbackEditorialReader({
     else goNext();
   };
   const caption = getVisibleCaptions(volume, visiblePages);
-  const borderColor = theme === 'light' ? 'border-[#232C3B]/15' : 'border-white/15';
-  const textPrimary = theme === 'light' ? 'text-[#232C3B]' : 'text-[#F5F6F7]';
-  const textMuted = theme === 'light' ? 'text-[#4B5563]' : 'text-[#C9B8A6]';
+  const borderColor = theme === 'light' ? 'border-[#394638]/20' : 'border-[#A3AC96]/25';
+  const textPrimary = theme === 'light' ? 'text-[#222420]' : 'text-[#F7F5EE]';
+  const textMuted = theme === 'light' ? 'text-[#545A4F]' : 'text-[#A3AC96]';
 
   return (
     <div
@@ -1100,10 +1100,10 @@ export function LookbookGallery3D({ theme }: LookbookGallery3DProps) {
   const isAtStart = pageInfo.page === 0;
   const turnBack = shouldTurnBack(pageInfo.visiblePages, pageInfo.pageCount, reversing);
 
-  const borderTone = theme === 'light' ? 'border-[#232C3B]/15' : 'border-white/15';
-  const primaryText = theme === 'light' ? 'text-[#232C3B]' : 'text-[#F5F6F7]';
-  const mutedText = theme === 'light' ? 'text-[#4B5563]' : 'text-[#C9B8A6]';
-  const accentText = theme === 'light' ? 'text-[#6D4C3D]' : 'text-[#DFC28C]';
+  const borderTone = theme === 'light' ? 'border-[#394638]/20' : 'border-[#A3AC96]/25';
+  const primaryText = theme === 'light' ? 'text-[#222420]' : 'text-[#F7F5EE]';
+  const mutedText = theme === 'light' ? 'text-[#545A4F]' : 'text-[#A3AC96]';
+  const accentText = theme === 'light' ? 'text-[#79543C]' : 'text-[#B9A36A]';
 
   if (!webglReady) {
     return (
@@ -1126,7 +1126,7 @@ export function LookbookGallery3D({ theme }: LookbookGallery3DProps) {
       onKeyDown={handleKeyDown}
       role="region"
       aria-label="Joie Salon 3D Lookbook Library"
-      className="relative w-full select-none outline-none focus-visible:ring-2 focus-visible:ring-[#DFC28C]/60"
+      className="relative w-full select-none outline-none focus-visible:ring-2 focus-visible:ring-[#B9A36A]/70"
     >
       {/* 3D Interactive Book Canvas Stage */}
       <div

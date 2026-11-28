@@ -19,10 +19,10 @@
   display: block;
   width: 20px;
   height: 10px;
-  border: 1px solid #8a7553;
+  border: 1px solid #79543C;
   border-radius: 3px;
-  background: linear-gradient(90deg, #7c6d55, #c8b087 45%, #eee1c6 58%, #8d7959);
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
+  background: linear-gradient(90deg, #79543C, #B9A36A 45%, #F7F5EE 58%, #8f7a49);
+  box-shadow: 0 2px 3px rgba(34, 36, 32, 0.35);
 }
 
 .social-lanyard__canvas {
@@ -62,12 +62,12 @@
   left: calc(50% - 15px);
   width: 30px;
   height: 60px;
-  background: linear-gradient(90deg, #1b1511, #35291e, #1b1511);
-  border-inline: 1px solid rgba(216, 177, 115, 0.35);
+  background: linear-gradient(90deg, #212A21, #394638, #212A21);
+  border-inline: 1px solid rgba(185, 163, 106, 0.4);
   display: flex;
   justify-content: center;
   padding-top: 14px;
-  color: #dec094;
+  color: #B9A36A;
   font: 600 9px/1 'Cinzel', serif;
   letter-spacing: 0.08em;
 }
@@ -103,17 +103,17 @@
   align-items: center;
   justify-content: center;
   gap: 20px;
-  border: 1px solid #66513a;
+  border: 1px solid rgba(185, 163, 106, 0.45);
   border-radius: 9px;
   padding: 28px;
-  background: #1b1612;
-  color: #fff5e4;
+  background: #212A21;
+  color: #F7F5EE;
   text-align: center;
   transform: rotateY(180deg);
 }
 
 .social-lanyard__back > svg {
-  color: #d9b77d;
+  color: #B9A36A;
 }
 
 .social-lanyard__back > span {
@@ -129,7 +129,7 @@
 .social-lanyard__back p {
   font-size: 12px;
   line-height: 1.8;
-  color: #c7b59c;
+  color: #A3AC96;
 }
 
 .social-lanyard__back > a {
@@ -138,8 +138,8 @@
   justify-content: space-between;
   gap: 18px;
   padding: 13px 16px;
-  background: #dfc49c;
-  color: #2b2016;
+  background: #B9A36A;
+  color: #222420;
   border-radius: 5px;
   font-size: 11px;
   font-weight: 600;

@@ -15,7 +15,7 @@ interface Droplet {
   alpha: number;
   life: number;
   maxLife: number;
-  kind: 'ink' | 'water' | 'mist';
+  kind: 'pine' | 'olive' | 'brass' | 'mist';
 }
 
 interface Ripple {
@@ -25,6 +25,7 @@ interface Ripple {
   duration: number;
   maxRadius: number;
   strength: number;
+  tint: 'sage' | 'brass';
 }
 
 interface RibbonPoint {
@@ -33,8 +34,48 @@ interface RibbonPoint {
   radius: number;
 }
 
-const TOTAL_DURATION = 4.25; // seconds before exit fade starts
-const EXIT_FADE_MS = 620;
+interface ProcessedLogo {
+  canvas: HTMLCanvasElement;
+  width: number;
+  height: number;
+  /** Split x inside cropped sprite cleanly separating the circular NS crest from NITA'S SALON */
+  emblemSplitX: number;
+  /** Center X of the circular NS crest inside cropped sprite */
+  emblemCenterX: number;
+  /** Center Y of the circular NS crest inside cropped sprite */
+  emblemCenterY: number;
+  /** Radius of the circular NS crest inside cropped sprite */
+  emblemRadius: number;
+}
+
+// Measured ink bounds of /assets/aistudio/image_c97f946c.png (2172 x 724)
+const LOGO_SRC = '/assets/aistudio/image_c97f946c.png';
+const CROP_X = 346;
+const CROP_Y = 232;
+const CROP_W = 1480;
+const CROP_H = 252;
+// Relative to CROP_X=346: NS crest spans 10..237 (center ~123.5, radius ~114), gap 237..310, wordmark 310..1470
+const EMBLEM_SPLIT_X = 270;
+const EMBLEM_CENTER_X = 124;
+const EMBLEM_CENTER_Y = 126;
+const EMBLEM_RADIUS = 114;
+
+const TOTAL_DURATION = 3.95;
+const REDUCED_DURATION = 1.05;
+const EXIT_FADE_MS = 560;
+
+// Brand botanical palette
+const PALETTE = {
+  primary: '#737B4C',
+  secondary: '#A3AC96',
+  dark: '#394638',
+  background: '#F7F5EE',
+  linenTint: '#ECE9DF',
+  accent: '#B9A36A',
+  brown: '#79543C',
+  text: '#222420',
+  white: '#FFFFFF',
+};
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -46,26 +87,82 @@ const easeInOutCubic = (t: number) => {
 const easeOutQuint = (t: number) => 1 - Math.pow(1 - clamp01(t), 5);
 const easeOutBack = (t: number) => {
   const x = clamp01(t);
-  const c1 = 1.45;
+  const c1 = 1.25;
   const c3 = c1 + 1;
   return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
 };
 
 /**
- * Draws a tapered, glossy 3D liquid ribbon from a sequence of center points + radii.
- * Includes deep obsidian body, soft wet edge shading, and a crisp white specular highlight ridge.
+ * Extracts crisp transparent ink from the white-backed Nita's Salon logo PNG
+ * and tints the strokes in Deep Forest Pine / Charcoal (#222420 -> #394638).
  */
-function drawGlossyFluidRibbon(
+function buildTransparentLogoSprite(img: HTMLImageElement): ProcessedLogo {
+  const sx = Math.min(CROP_X, Math.max(0, img.naturalWidth - 10));
+  const sy = Math.min(CROP_Y, Math.max(0, img.naturalHeight - 10));
+  const sw = Math.min(CROP_W, img.naturalWidth - sx);
+  const sh = Math.min(CROP_H, img.naturalHeight - sy);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = sw;
+  canvas.height = sh;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+  if (ctx) {
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+    const imageData = ctx.getImageData(0, 0, sw, sh);
+    const data = imageData.data;
+
+    for (let i = 0; i < data.length; i += 4) {
+      const r = data[i];
+      const g = data[i + 1];
+      const b = data[i + 2];
+      const srcA = data[i + 3];
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+
+      // Convert bright white background pixels to transparent while preserving crisp anti-aliased edges
+      const inkStrength = clamp01((242 - lum) / 205);
+      const shapedAlpha = Math.pow(inkStrength, 0.92);
+      const outA = Math.round(shapedAlpha * srcA);
+
+      if (outA < 4) {
+        data[i + 3] = 0;
+      } else {
+        // Tint ink strokes to rich Deep Forest Pine / Olive-Charcoal (#2B332A)
+        data[i] = 43;
+        data[i + 1] = 51;
+        data[i + 2] = 42;
+        data[i + 3] = outA;
+      }
+    }
+
+    ctx.putImageData(imageData, 0, 0);
+  }
+
+  return {
+    canvas,
+    width: sw,
+    height: sh,
+    emblemSplitX: EMBLEM_SPLIT_X,
+    emblemCenterX: EMBLEM_CENTER_X,
+    emblemCenterY: EMBLEM_CENTER_Y,
+    emblemRadius: EMBLEM_RADIUS,
+  };
+}
+
+/**
+ * Draws a tapered, glossy botanical ink ribbon in Deep Forest Pine (#394638) & Olive Sage (#737B4C)
+ * with a brushed champagne-brass highlight edge.
+ */
+function drawBotanicalInkRibbon(
   ctx: CanvasRenderingContext2D,
   points: RibbonPoint[],
-  alpha: number,
-  mode: 'ink' | 'water' | 'smoke',
+  opacity: number
 ) {
-  if (points.length < 3 || alpha <= 0.005) return;
+  if (points.length < 3 || opacity <= 0.005) return;
 
-  const leftSide: { x: number; y: number }[] = [];
-  const rightSide: { x: number; y: number }[] = [];
-  const specSide: { x: number; y: number }[] = [];
+  const leftEdge: Array<{ x: number; y: number }> = [];
+  const rightEdge: Array<{ x: number; y: number }> = [];
+  const highlightPts: Array<{ x: number; y: number }> = [];
 
   for (let i = 0; i < points.length; i++) {
     const prev = points[Math.max(0, i - 1)];
@@ -77,275 +174,184 @@ function drawGlossyFluidRibbon(
     const ny = dx / len;
     const r = points[i].radius;
 
-    leftSide.push({ x: points[i].x + nx * r, y: points[i].y + ny * r });
-    rightSide.push({ x: points[i].x - nx * r, y: points[i].y - ny * r });
-    specSide.push({
-      x: points[i].x + nx * r * 0.42,
-      y: points[i].y + ny * r * 0.42 - r * 0.14,
-    });
+    leftEdge.push({ x: points[i].x + nx * r, y: points[i].y + ny * r });
+    rightEdge.push({ x: points[i].x - nx * r, y: points[i].y - ny * r });
+    highlightPts.push({ x: points[i].x + nx * r * 0.36, y: points[i].y + ny * r * 0.36 });
   }
+
+  const head = points[points.length - 1];
+  const tail = points[0];
 
   ctx.save();
-  ctx.globalAlpha = clamp01(alpha);
+  ctx.globalAlpha = opacity;
 
-  // Build organic closed liquid contour
+  // Soft forest-pine ground shadow
   ctx.beginPath();
-  ctx.moveTo(leftSide[0].x, leftSide[0].y);
-  for (let i = 1; i < leftSide.length - 1; i++) {
-    const mx = (leftSide[i].x + leftSide[i + 1].x) * 0.5;
-    const my = (leftSide[i].y + leftSide[i + 1].y) * 0.5;
-    ctx.quadraticCurveTo(leftSide[i].x, leftSide[i].y, mx, my);
+  ctx.moveTo(leftEdge[0].x, leftEdge[0].y + 8);
+  for (let i = 1; i < leftEdge.length; i++) {
+    ctx.lineTo(leftEdge[i].x, leftEdge[i].y + 8);
   }
-  const tip = points[points.length - 1];
-  ctx.lineTo(tip.x, tip.y);
-
-  for (let i = rightSide.length - 1; i > 0; i--) {
-    const mx = (rightSide[i].x + rightSide[i - 1].x) * 0.5;
-    const my = (rightSide[i].y + rightSide[i - 1].y) * 0.5;
-    ctx.quadraticCurveTo(rightSide[i].x, rightSide[i].y, mx, my);
+  for (let i = rightEdge.length - 1; i >= 0; i--) {
+    ctx.lineTo(rightEdge[i].x, rightEdge[i].y + 8);
   }
   ctx.closePath();
+  ctx.fillStyle = 'rgba(57, 70, 56, 0.14)';
+  ctx.filter = 'blur(8px)';
+  ctx.fill();
+  ctx.filter = 'none';
 
-  const start = points[0];
-  const grad = ctx.createLinearGradient(start.x, start.y, tip.x, tip.y);
-  if (mode === 'ink') {
-    grad.addColorStop(0, '#07080A');
-    grad.addColorStop(0.55, '#13161B');
-    grad.addColorStop(0.88, '#1E232B');
-    grad.addColorStop(1, '#090A0D');
-    ctx.fillStyle = grad;
-    ctx.fill();
-
-    // Subtle dark rim occlusion
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  } else if (mode === 'smoke') {
-    grad.addColorStop(0, 'rgba(18, 21, 27, 0.58)');
-    grad.addColorStop(0.5, 'rgba(54, 60, 70, 0.28)');
-    grad.addColorStop(1, 'rgba(110, 118, 130, 0.04)');
-    ctx.fillStyle = grad;
-    ctx.fill();
-  } else {
-    // Crystalline translucent water-glass ribbon
-    grad.addColorStop(0, 'rgba(165, 175, 188, 0.42)');
-    grad.addColorStop(0.45, 'rgba(218, 224, 232, 0.58)');
-    grad.addColorStop(0.85, 'rgba(148, 158, 172, 0.36)');
-    grad.addColorStop(1, 'rgba(255, 255, 255, 0.08)');
-    ctx.fillStyle = grad;
-    ctx.fill();
-
-    ctx.strokeStyle = 'rgba(92, 102, 118, 0.24)';
-    ctx.lineWidth = 1.1;
-    ctx.stroke();
+  // Main botanical ink body
+  ctx.beginPath();
+  ctx.moveTo(leftEdge[0].x, leftEdge[0].y);
+  for (let i = 1; i < leftEdge.length; i++) {
+    const prev = leftEdge[i - 1];
+    const curr = leftEdge[i];
+    ctx.quadraticCurveTo(prev.x, prev.y, (prev.x + curr.x) * 0.5, (prev.y + curr.y) * 0.5);
   }
+  ctx.lineTo(leftEdge[leftEdge.length - 1].x, leftEdge[leftEdge.length - 1].y);
 
-  // Glossy liquid specular highlight curve along upper fluid ridge
-  if (mode === 'ink' || mode === 'water') {
+  for (let i = rightEdge.length - 1; i > 0; i--) {
+    const curr = rightEdge[i];
+    const prev = rightEdge[i - 1];
+    ctx.quadraticCurveTo(curr.x, curr.y, (curr.x + prev.x) * 0.5, (curr.y + prev.y) * 0.5);
+  }
+  ctx.lineTo(rightEdge[0].x, rightEdge[0].y);
+  ctx.closePath();
+
+  const bodyGrad = ctx.createLinearGradient(tail.x, tail.y, head.x, head.y);
+  bodyGrad.addColorStop(0, 'rgba(115, 123, 76, 0.2)');
+  bodyGrad.addColorStop(0.28, '#737B4C');
+  bodyGrad.addColorStop(0.68, '#394638');
+  bodyGrad.addColorStop(1, '#222420');
+  ctx.fillStyle = bodyGrad;
+  ctx.fill();
+
+  // Warm linen & champagne-brass specular liquid ridge
+  ctx.beginPath();
+  ctx.moveTo(highlightPts[0].x, highlightPts[0].y);
+  for (let i = 1; i < highlightPts.length; i++) {
+    const prev = highlightPts[i - 1];
+    const curr = highlightPts[i];
+    ctx.quadraticCurveTo(prev.x, prev.y, (prev.x + curr.x) * 0.5, (prev.y + curr.y) * 0.5);
+  }
+  const specGrad = ctx.createLinearGradient(tail.x, tail.y, head.x, head.y);
+  specGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+  specGrad.addColorStop(0.35, 'rgba(185, 163, 106, 0.55)');
+  specGrad.addColorStop(0.75, 'rgba(255, 255, 255, 0.65)');
+  specGrad.addColorStop(1, 'rgba(247, 245, 238, 0.25)');
+  ctx.strokeStyle = specGrad;
+  ctx.lineWidth = Math.max(1.4, head.radius * 0.22);
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+/**
+ * Draws an embossed sage/brass circular ripple on the warm linen surface.
+ */
+function drawEmbossedRipple(ctx: CanvasRenderingContext2D, ripple: Ripple, now: number) {
+  const age = now - ripple.startTime;
+  if (age < 0 || age > ripple.duration) return;
+  const p = age / ripple.duration;
+  const r = lerp(14, ripple.maxRadius, easeOutCubic(p));
+  const fade = Math.pow(1 - p, 1.85) * ripple.strength;
+  if (fade <= 0.005) return;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(ripple.x, ripple.y, r, 0, Math.PI * 2);
+  ctx.strokeStyle =
+    ripple.tint === 'brass'
+      ? `rgba(185, 163, 106, ${(fade * 0.55).toFixed(3)})`
+      : `rgba(163, 172, 150, ${(fade * 0.52).toFixed(3)})`;
+  ctx.lineWidth = lerp(2.6, 0.7, p);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(ripple.x, ripple.y, Math.max(2, r - 2.2), 0, Math.PI * 2);
+  ctx.strokeStyle = `rgba(255, 255, 255, ${(fade * 0.6).toFixed(3)})`;
+  ctx.lineWidth = lerp(1.4, 0.4, p);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/**
+ * Fallback crisp vector NS crest + NITA'S SALON lettering while PNG decodes.
+ */
+function drawVectorFallbackLogo(
+  ctx: CanvasRenderingContext2D,
+  logoX: number,
+  logoY: number,
+  logoW: number,
+  logoH: number,
+  emblemReveal: number,
+  wordmarkReveal: number
+) {
+  const crestR = logoH * 0.44;
+  const cx = logoX + logoH * 0.48;
+  const cy = logoY + logoH * 0.5;
+
+  if (emblemReveal > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = emblemReveal;
+    ctx.strokeStyle = PALETTE.dark;
+    ctx.lineWidth = Math.max(1.5, logoH * 0.025);
     ctx.beginPath();
-    ctx.moveTo(specSide[1].x, specSide[1].y);
-    for (let i = 2; i < specSide.length - 1; i++) {
-      const mx = (specSide[i].x + specSide[i + 1].x) * 0.5;
-      const my = (specSide[i].y + specSide[i + 1].y) * 0.5;
-      ctx.quadraticCurveTo(specSide[i].x, specSide[i].y, mx, my);
-    }
-    ctx.strokeStyle =
-      mode === 'ink' ? 'rgba(255, 255, 255, 0.48)' : 'rgba(255, 255, 255, 0.92)';
-    ctx.lineCap = 'round';
-    ctx.lineWidth = Math.max(1.2, (tip.radius || 4) * (mode === 'water' ? 0.34 : 0.24));
+    ctx.arc(cx, cy, crestR, 0, Math.PI * 2);
     ctx.stroke();
+
+    ctx.fillStyle = PALETTE.text;
+    ctx.font = `500 ${Math.round(logoH * 0.46)}px "Cinzel", Georgia, serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('NS', cx, cy + 2);
+    ctx.restore();
   }
 
-  ctx.restore();
-}
+  if (wordmarkReveal > 0.01) {
+    ctx.save();
+    const textStartX = logoX + logoH * 1.15;
+    const textSpanW = Math.max(10, logoW - logoH * 1.15);
+    ctx.beginPath();
+    ctx.rect(textStartX, logoY - 12, textSpanW * wordmarkReveal, logoH + 24);
+    ctx.clip();
 
-/**
- * Draws a photorealistic embossed concentric water ripple on the white studio surface.
- */
-function drawWaterRipple(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  radius: number,
-  alpha: number,
-  aspectY = 0.88,
-) {
-  if (radius <= 2 || alpha <= 0.004) return;
-
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(1, aspectY);
-
-  // Outer soft shadow trough
-  const ringThickness = Math.max(8, radius * 0.14);
-  const grad = ctx.createRadialGradient(
-    0,
-    0,
-    Math.max(1, radius - ringThickness),
-    0,
-    0,
-    radius + ringThickness,
-  );
-  grad.addColorStop(0, 'rgba(170, 176, 186, 0)');
-  grad.addColorStop(0.35, `rgba(175, 182, 192, ${(alpha * 0.34).toFixed(3)})`);
-  grad.addColorStop(0.55, `rgba(255, 255, 255, ${(alpha * 0.82).toFixed(3)})`);
-  grad.addColorStop(0.76, `rgba(186, 192, 202, ${(alpha * 0.22).toFixed(3)})`);
-  grad.addColorStop(1, 'rgba(186, 192, 202, 0)');
-
-  ctx.beginPath();
-  ctx.arc(0, 0, radius + ringThickness, 0, Math.PI * 2);
-  ctx.fillStyle = grad;
-  ctx.fill();
-
-  // Subtle specular crescent highlight on upper-left crest of ripple
-  ctx.beginPath();
-  ctx.arc(0, 0, radius, Math.PI * 1.05, Math.PI * 1.88);
-  ctx.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.65).toFixed(3)})`;
-  ctx.lineWidth = Math.max(1.2, ringThickness * 0.12);
-  ctx.stroke();
-
-  // Subtle underside shadow arc on lower-right crest of ripple
-  ctx.beginPath();
-  ctx.arc(0, 0, radius, Math.PI * 0.08, Math.PI * 0.86);
-  ctx.strokeStyle = `rgba(148, 156, 168, ${(alpha * 0.28).toFixed(3)})`;
-  ctx.lineWidth = Math.max(1.2, ringThickness * 0.12);
-  ctx.stroke();
-
-  ctx.restore();
-}
-
-/**
- * Draws an organic translucent smoky silk veil swirling around the Joie emblem.
- */
-function drawSmokySwirlVeil(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  radius: number,
-  rotation: number,
-  alpha: number,
-  seedOffset: number,
-) {
-  if (alpha <= 0.005 || radius <= 2) return;
-
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(rotation);
-  ctx.globalAlpha = clamp01(alpha);
-
-  const steps = 42;
-  const outerPts: { x: number; y: number }[] = [];
-  const innerPts: { x: number; y: number }[] = [];
-
-  for (let i = 0; i <= steps; i++) {
-    const u = i / steps;
-    const angle = u * Math.PI * 1.68 + seedOffset;
-    const wave = Math.sin(u * Math.PI * 3 + seedOffset * 2) * radius * 0.16;
-    const taper = Math.sin(u * Math.PI);
-    const rCenter = radius * (0.72 + 0.36 * u) + wave;
-    const thickness = radius * 0.24 * taper;
-
-    outerPts.push({
-      x: Math.cos(angle) * (rCenter + thickness),
-      y: Math.sin(angle) * (rCenter + thickness) * 0.94,
-    });
-    innerPts.push({
-      x: Math.cos(angle) * Math.max(2, rCenter - thickness * 0.72),
-      y: Math.sin(angle) * Math.max(2, rCenter - thickness * 0.72) * 0.94,
-    });
+    ctx.fillStyle = PALETTE.text;
+    ctx.font = `600 ${Math.round(logoH * 0.52)}px "Outfit", sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText("NITA'S SALON", textStartX, cy + 2);
+    ctx.restore();
   }
-
-  ctx.beginPath();
-  ctx.moveTo(outerPts[0].x, outerPts[0].y);
-  for (let i = 1; i < outerPts.length; i++) {
-    ctx.lineTo(outerPts[i].x, outerPts[i].y);
-  }
-  for (let i = innerPts.length - 1; i >= 0; i--) {
-    ctx.lineTo(innerPts[i].x, innerPts[i].y);
-  }
-  ctx.closePath();
-
-  const grad = ctx.createRadialGradient(0, 0, radius * 0.25, 0, 0, radius * 1.45);
-  grad.addColorStop(0, 'rgba(18, 22, 28, 0.56)');
-  grad.addColorStop(0.55, 'rgba(72, 78, 88, 0.24)');
-  grad.addColorStop(1, 'rgba(140, 148, 160, 0.02)');
-  ctx.fillStyle = grad;
-  ctx.fill();
-
-  // Crisp smoky silk filament edge
-  ctx.beginPath();
-  ctx.moveTo(outerPts[0].x, outerPts[0].y);
-  for (let i = 1; i < outerPts.length; i++) {
-    ctx.lineTo(outerPts[i].x, outerPts[i].y);
-  }
-  ctx.strokeStyle = 'rgba(28, 32, 38, 0.32)';
-  ctx.lineWidth = 1.1;
-  ctx.stroke();
-
-  ctx.restore();
 }
 
 export function LiquidInkPreloader({ onComplete }: LiquidInkPreloaderProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const completedRef = useRef(false);
-  const exitTimerRef = useRef<number | null>(null);
   const [exiting, setExiting] = useState(false);
 
   const finishIntro = useCallback(() => {
     if (completedRef.current) return;
     completedRef.current = true;
     setExiting(true);
-    exitTimerRef.current = window.setTimeout(() => {
+    window.setTimeout(() => {
       onComplete();
     }, EXIT_FADE_MS);
   }, [onComplete]);
 
   useEffect(() => {
-    return () => {
-      if (exitTimerRef.current !== null) {
-        window.clearTimeout(exitTimerRef.current);
-      }
-    };
-  }, []);
-
-  // Lock page scroll while preloader is covering the viewport
-  useEffect(() => {
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-    const prevBodyOverflow = document.body.style.overflow;
-    document.documentElement.style.overflow = 'hidden';
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.documentElement.style.overflow = prevHtmlOverflow;
-      document.body.style.overflow = prevBodyOverflow;
-    };
-  }, []);
-
-  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d', { alpha: false });
+    const ctx = canvas.getContext('2d');
     if (!ctx) {
       finishIntro();
       return;
     }
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    // Offscreen buffer for alpha-masked metallic sheen sweep on the official Joie Salon logo
-    const logoBuffer = document.createElement('canvas');
-    const logoCtx = logoBuffer.getContext('2d');
-
-    // Load official transparent RGBA Joie Salon logo (1895 x 333; emblem occupies x: 0..336)
-    const logoImg = new Image();
-    logoImg.decoding = 'async';
-    let logoReady = false;
-    logoImg.onload = () => {
-      logoReady = true;
-    };
-    logoImg.src = '/assets/brand/joie-salon-logo.png';
-    if (logoImg.complete && logoImg.naturalWidth > 0) {
-      logoReady = true;
-    }
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let width = window.innerWidth;
     let height = window.innerHeight;
@@ -357,489 +363,519 @@ export function LiquidInkPreloader({ onComplete }: LiquidInkPreloaderProps) {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
     };
     resize();
-    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('resize', resize);
 
-    // Ambient micro-droplets & studio sparkles
+    // Offscreen compositing buffer for masked metallic brass sheen across the inked logo
+    const sheenBuffer = document.createElement('canvas');
+    const sheenCtx = sheenBuffer.getContext('2d');
+
+    let processedLogo: ProcessedLogo | null = null;
+    const logoImg = new Image();
+    logoImg.decoding = 'async';
+    logoImg.onload = () => {
+      try {
+        processedLogo = buildTransparentLogoSprite(logoImg);
+      } catch {
+        processedLogo = null;
+      }
+    };
+    logoImg.src = LOGO_SRC;
+
     const droplets: Droplet[] = [];
     const ripples: Ripple[] = [];
-    let splashSpawned = false;
-    let streakSplashSpawned = false;
-    let waterBurstSpawned = false;
+    let nextRippleAt = 0.25;
+    let crestRippleFired = false;
+    let wordmarkRippleFired = false;
+    let sheenRippleFired = false;
 
-    const ambientMotes = Array.from({ length: 18 }, (_, i) => ({
-      x: ((i * 61.8 + 13) % 100) / 100,
-      y: ((i * 38.2 + 19) % 100) / 100,
-      size: 1.2 + (i % 4) * 0.7,
-      phase: i * 1.13,
-      speed: 0.4 + (i % 5) * 0.14,
+    const ambientMotes = Array.from({ length: 28 }, (_, idx) => ({
+      x: ((idx * 37 + 13) % 100) / 100,
+      y: ((idx * 53 + 29) % 100) / 100,
+      size: 1.1 + (idx % 4) * 0.55,
+      phase: idx * 0.9,
+      speed: 0.45 + (idx % 5) * 0.16,
+      brass: idx % 3 !== 0,
     }));
 
-    const spawnSwirlDroplets = (cx: number, cy: number, radius: number) => {
-      for (let i = 0; i < 34; i++) {
-        const angle = (i / 34) * Math.PI * 2 + (Math.sin(i * 12.9898) * 0.25);
-        const speed = (1.1 + ((i * 7) % 10) * 0.24) * (radius * 0.042);
-        const dist = radius * (0.65 + ((i * 13) % 10) * 0.08);
+    const spawnBurst = (
+      cx: number,
+      cy: number,
+      count: number,
+      speedMin: number,
+      speedMax: number,
+      kinds: Droplet['kind'][]
+    ) => {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.55;
+        const spd = lerp(speedMin, speedMax, Math.random());
         droplets.push({
-          x: cx + Math.cos(angle) * dist,
-          y: cy + Math.sin(angle) * dist,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.15,
-          r: 1.0 + ((i * 5) % 6) * 0.55,
-          alpha: 0.92,
+          x: cx + (Math.random() - 0.5) * 8,
+          y: cy + (Math.random() - 0.5) * 8,
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd - 12,
+          r: lerp(1.4, 4.4, Math.random()),
+          alpha: lerp(0.45, 0.9, Math.random()),
           life: 0,
-          maxLife: 1.35 + ((i * 3) % 7) * 0.14,
-          kind: i % 5 === 0 ? 'mist' : 'ink',
+          maxLife: lerp(0.55, 1.35, Math.random()),
+          kind: kinds[i % kinds.length],
         });
       }
     };
 
-    const spawnStreakMist = (startX: number, endX: number, cy: number, logoH: number) => {
-      for (let i = 0; i < 24; i++) {
-        const u = i / 24;
-        droplets.push({
-          x: lerp(startX, endX, u),
-          y: cy + Math.sin(i * 4.3) * logoH * 0.52,
-          vx: 0.45 + ((i * 7) % 5) * 0.22,
-          vy: Math.cos(i * 3.1) * 0.35,
-          r: 0.9 + (i % 4) * 0.42,
-          alpha: 0.72,
-          life: 0,
-          maxLife: 1.25 + (i % 5) * 0.18,
-          kind: i % 3 === 0 ? 'mist' : 'ink',
-        });
-      }
-    };
-
-    const spawnWaterExitDroplets = (startX: number, cy: number, logoH: number) => {
-      for (let i = 0; i < 22; i++) {
-        const spreadY = (Math.sin(i * 9.7) * 0.55) * logoH;
-        droplets.push({
-          x: startX + (i % 6) * 8,
-          y: cy + spreadY,
-          vx: 1.2 + ((i * 11) % 10) * 0.32,
-          vy: spreadY * 0.015 + Math.cos(i * 5.2) * 0.45,
-          r: 1.2 + (i % 5) * 0.65,
-          alpha: 0.85,
-          life: 0,
-          maxLife: 1.15 + (i % 4) * 0.2,
-          kind: i % 2 === 0 ? 'water' : 'ink',
-        });
-      }
-    };
-
-    const startNow = performance.now();
-    let prevNow = startNow;
     let rafId = 0;
-
-    // Reduced-motion fast path: clean porcelain studio logo reveal
-    if (prefersReducedMotion) {
-      const quickTimer = window.setTimeout(finishIntro, 1150);
-      const drawStatic = () => {
-        const bgGrad = ctx.createRadialGradient(
-          width * 0.5,
-          height * 0.46,
-          Math.min(width, height) * 0.08,
-          width * 0.5,
-          height * 0.5,
-          Math.max(width, height) * 0.78,
-        );
-        bgGrad.addColorStop(0, '#FFFFFF');
-        bgGrad.addColorStop(0.68, '#F6F7F9');
-        bgGrad.addColorStop(1, '#E7EBEF');
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, width, height);
-
-        const logoW = Math.max(210, Math.min(width * 0.72, 460));
-        const logoH = logoW / 5.69;
-        if (logoReady) {
-          ctx.drawImage(logoImg, (width - logoW) * 0.5, (height - logoH) * 0.5, logoW, logoH);
-        }
-        if (!completedRef.current) rafId = window.requestAnimationFrame(drawStatic);
-      };
-      rafId = window.requestAnimationFrame(drawStatic);
-      return () => {
-        window.clearTimeout(quickTimer);
-        window.cancelAnimationFrame(rafId);
-        window.removeEventListener('resize', resize);
-      };
-    }
+    const startTime = performance.now();
+    let prevTime = startTime;
 
     const render = (now: number) => {
-      const elapsed = (now - startNow) / 1000;
-      const dt = Math.min(0.033, Math.max(0.004, (now - prevNow) / 1000));
-      prevNow = now;
+      const elapsed = (now - startTime) / 1000;
+      const dt = Math.min(0.05, Math.max(0.001, (now - prevTime) / 1000));
+      prevTime = now;
 
-      // Responsive Joie Salon logo metrics centered on stage
-      const logoW = Math.max(220, Math.min(width * 0.76, 480));
-      const logoH = logoW / (1895 / 333);
-      const logoX = (width - logoW) * 0.5;
-      const logoY = (height - logoH) * 0.5;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Exact Joie emblem & wordmark split coordinates matching joie-salon-logo.png
-      const emblemRatio = 336 / 1895;
-      const emblemW = logoW * emblemRatio;
-      const emblemCX = logoX + emblemW * 0.52;
-      const emblemCY = logoY + logoH * 0.5;
-      const wordmarkStartX = logoX + emblemW;
-      const wordmarkEndX = logoX + logoW;
-      const floorY = logoY + logoH * 1.48;
-
-      // 1. Porcelain-White Studio Cyclorama Backdrop
+      // 1. Warm Linen Ivory (#F7F5EE) studio cyclorama with soft botanical vignette
       const bgGrad = ctx.createRadialGradient(
         width * 0.5,
-        height * 0.45,
+        height * 0.46,
         Math.min(width, height) * 0.06,
         width * 0.5,
         height * 0.5,
-        Math.max(width, height) * 0.82,
+        Math.max(width, height) * 0.78
       );
-      bgGrad.addColorStop(0, '#FFFFFF');
-      bgGrad.addColorStop(0.62, '#F7F8FA');
-      bgGrad.addColorStop(1, '#E8ECF0');
+      bgGrad.addColorStop(0, PALETTE.white);
+      bgGrad.addColorStop(0.52, PALETTE.background);
+      bgGrad.addColorStop(1, PALETTE.linenTint);
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // Subtle studio diamond glint in lower-right (subtle cinematic nod)
-      const glintAlpha = 0.25 + 0.15 * Math.sin(elapsed * 2.4);
-      const gx = width * 0.9;
-      const gy = height * 0.83;
-      const gSize = Math.min(width, height) * 0.022;
-      ctx.save();
-      ctx.fillStyle = `rgba(255, 255, 255, ${glintAlpha.toFixed(3)})`;
-      ctx.beginPath();
-      ctx.moveTo(gx, gy - gSize);
-      ctx.quadraticCurveTo(gx, gy, gx + gSize, gy);
-      ctx.quadraticCurveTo(gx, gy, gx, gy + gSize);
-      ctx.quadraticCurveTo(gx, gy, gx - gSize, gy);
-      ctx.quadraticCurveTo(gx, gy, gx, gy - gSize);
-      ctx.fill();
-      ctx.restore();
+      // Subtle architectural botanical aura behind logo center
+      const auraPulse = 0.5 + 0.5 * Math.sin(elapsed * 2.1);
+      const auraGrad = ctx.createRadialGradient(
+        width * 0.5,
+        height * 0.48,
+        12,
+        width * 0.5,
+        height * 0.48,
+        Math.min(width, height) * 0.42
+      );
+      auraGrad.addColorStop(0, `rgba(185, 163, 106, ${(0.08 + 0.04 * auraPulse).toFixed(3)})`);
+      auraGrad.addColorStop(0.55, 'rgba(163, 172, 150, 0.06)');
+      auraGrad.addColorStop(1, 'rgba(247, 245, 238, 0)');
+      ctx.fillStyle = auraGrad;
+      ctx.fillRect(0, 0, width, height);
 
-      // Trigger concentric water ripples & droplet bursts at exact choreographic beats
-      if (!splashSpawned && elapsed >= 0.72) {
-        splashSpawned = true;
-        ripples.push(
-          { x: emblemCX, y: emblemCY, startTime: elapsed, duration: 2.35, maxRadius: Math.max(width, height) * 0.48, strength: 1 },
-          { x: emblemCX, y: emblemCY, startTime: elapsed + 0.16, duration: 2.25, maxRadius: Math.max(width, height) * 0.36, strength: 0.76 },
-          { x: emblemCX, y: emblemCY, startTime: elapsed + 0.34, duration: 2.15, maxRadius: Math.max(width, height) * 0.26, strength: 0.52 },
-        );
-        spawnSwirlDroplets(emblemCX, emblemCY, emblemW * 0.72);
-      }
-      if (!streakSplashSpawned && elapsed >= 1.62) {
-        streakSplashSpawned = true;
-        ripples.push({
-          x: width * 0.48,
-          y: emblemCY,
-          startTime: elapsed,
-          duration: 1.9,
-          maxRadius: Math.max(width, height) * 0.52,
-          strength: 0.55,
-        });
-        spawnStreakMist(wordmarkStartX, wordmarkEndX, emblemCY, logoH);
-      }
-      if (!waterBurstSpawned && elapsed >= 2.22) {
-        waterBurstSpawned = true;
-        spawnWaterExitDroplets(wordmarkEndX - logoW * 0.05, emblemCY, logoH);
-      }
+      // Logo geometry responsive across mobile & desktop
+      const aspect = CROP_W / CROP_H; // ~5.87
+      const maxLogoW = Math.min(width * 0.84, 680);
+      const maxLogoH = Math.min(height * 0.22, 128);
+      const logoW = Math.min(maxLogoW, maxLogoH * aspect);
+      const logoH = logoW / aspect;
+      const logoX = (width - logoW) * 0.5;
+      const logoY = height * 0.47 - logoH * 0.5;
 
-      // 2. Render Expanding 3D Embossed White Water Ripples
-      for (const rip of ripples) {
-        const rt = (elapsed - rip.startTime) / rip.duration;
-        if (rt <= 0 || rt >= 1) continue;
-        const rEase = easeOutCubic(rt);
-        const curRadius = 18 + rEase * rip.maxRadius;
-        const fade = Math.sin(clamp01(rt) * Math.PI) * (1 - rt * 0.45) * rip.strength;
-        drawWaterRipple(ctx, rip.x, rip.y, curRadius, fade, 0.9);
-      }
+      const scaleX = logoW / CROP_W;
+      const scaleY = logoH / CROP_H;
+      const crestCx = logoX + EMBLEM_CENTER_X * scaleX;
+      const crestCy = logoY + EMBLEM_CENTER_Y * scaleY;
+      const crestR = EMBLEM_RADIUS * scaleY;
+      const splitScreenX = logoX + EMBLEM_SPLIT_X * scaleX;
 
-      // 3. Soft Studio Floor Contact Shadow (tracks ink -> emblem -> full wordmark)
-      ctx.save();
-      let shadowCX = emblemCX;
-      let shadowRX = emblemW * 0.65;
-      let shadowAlpha = 0;
+      if (prefersReduced) {
+        const fadeIn = easeOutCubic(elapsed / 0.45);
+        ctx.save();
+        ctx.globalAlpha = fadeIn;
+        if (processedLogo) {
+          ctx.drawImage(processedLogo.canvas, logoX, logoY, logoW, logoH);
+        } else {
+          drawVectorFallbackLogo(ctx, logoX, logoY, logoW, logoH, 1, 1);
+        }
+        ctx.restore();
 
-      if (elapsed < 0.85) {
-        const p1 = easeOutCubic(elapsed / 0.85);
-        shadowCX = lerp(-logoW * 0.1, emblemCX, p1);
-        shadowRX = lerp(logoW * 0.18, emblemW * 0.62, p1);
-        shadowAlpha = 0.08 * p1;
-      } else if (elapsed < 1.68) {
-        const p2 = easeInOutCubic((elapsed - 0.85) / 0.83);
-        shadowCX = emblemCX;
-        shadowRX = lerp(emblemW * 0.62, emblemW * 0.78, p2);
-        shadowAlpha = lerp(0.08, 0.14, p2);
-      } else {
-        const p3 = easeOutCubic((elapsed - 1.68) / 0.9);
-        shadowCX = lerp(emblemCX, logoX + logoW * 0.5, p3);
-        shadowRX = lerp(emblemW * 0.78, logoW * 0.54, p3);
-        shadowAlpha = lerp(0.14, 0.12, p3);
+        // Subtle tagline + brass rule
+        ctx.save();
+        ctx.globalAlpha = fadeIn * 0.82;
+        ctx.fillStyle = PALETTE.brown;
+        ctx.font = `600 ${Math.max(10, Math.round(logoH * 0.135))}px "Plus Jakarta Sans", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.letterSpacing = '0.28em';
+        ctx.fillText('HAIR  ·  SKIN  ·  BRIDAL ATELIER', width * 0.5, logoY + logoH + 34);
+        ctx.restore();
+
+        if (elapsed >= REDUCED_DURATION) {
+          finishIntro();
+          return;
+        }
+        if (!completedRef.current) {
+          rafId = window.requestAnimationFrame(render);
+        }
+        return;
       }
 
-      const shadowRY = Math.max(4, logoH * 0.11);
-      ctx.translate(shadowCX, floorY);
-      ctx.scale(1, shadowRY / Math.max(1, shadowRX));
-      const shadowGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.max(1, shadowRX));
-      shadowGrad.addColorStop(0, `rgba(18, 22, 30, ${shadowAlpha.toFixed(3)})`);
-      shadowGrad.addColorStop(0.58, `rgba(18, 22, 30, ${(shadowAlpha * 0.35).toFixed(3)})`);
-      shadowGrad.addColorStop(1, 'rgba(18, 22, 30, 0)');
-      ctx.fillStyle = shadowGrad;
-      ctx.beginPath();
-      ctx.arc(0, 0, Math.max(1, shadowRX), 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      // 2. Embossed sage & brass ripples across the linen floor
+      for (const r of ripples) {
+        drawEmbossedRipple(ctx, r, elapsed);
+      }
 
-      // 4. PHASE 1 (0.00s -> 1.05s): Glossy Black Liquid Ink Ribbon Whipping in from Left
-      if (elapsed < 1.08) {
-        const pHead = easeOutCubic(elapsed / 0.84);
-        const pTail = easeInOutCubic((elapsed - 0.24) / 0.82);
-        const ribbonAlpha = elapsed > 0.86 ? 1 - clamp01((elapsed - 0.86) / 0.22) : 1;
+      // 3. ACT 1 (0.00 - 1.15s): Forest-Pine & Olive Liquid Ink Ribbon sweeping into NS crest
+      const ribbonProg = clamp01(elapsed / 1.02);
+      const ribbonFade = elapsed < 1.05 ? 1 : clamp01(1 - (elapsed - 1.05) / 0.52);
 
-        const segments = 34;
-        const pts: RibbonPoint[] = [];
+      if (ribbonFade > 0.01) {
         const startX = -width * 0.08;
-        const targetX = emblemCX;
-        const ampY = Math.min(height * 0.085, logoH * 0.92);
+        const startY = height * 0.72;
+        const ctrl1X = width * 0.14;
+        const ctrl1Y = height * 0.28;
+        const ctrl2X = crestCx - crestR * 2.1;
+        const ctrl2Y = crestCy + crestR * 1.45;
 
-        for (let i = 0; i <= segments; i++) {
-          const u = lerp(pTail, pHead, i / segments);
-          const x = lerp(startX, targetX, u);
-          // Graceful S-whip crest that arcs up then dips cleanly into the emblem center
-          const wave = Math.sin(u * Math.PI * 2.15 - 0.45) * ampY * (1 - u * 0.32);
-          const y = emblemCY + wave - Math.sin(u * Math.PI) * ampY * 0.35;
-          const localU = i / segments;
-          // Organic liquid necking + glossy bulbous head tip
-          const pinch = 0.55 + 0.45 * Math.sin(localU * Math.PI * 2.2);
-          const headBulb = localU > 0.82 ? 1 + ((localU - 0.82) / 0.18) * 0.72 : 1;
-          const tailTaper = Math.pow(localU, 0.72);
-          const baseThick = Math.max(5.5, logoH * 0.155);
-          const radius = baseThick * tailTaper * pinch * headBulb;
+        const ribbonPts: RibbonPoint[] = [];
+        const samples = 38;
+        const headT = easeInOutCubic(ribbonProg);
+        const tailT = Math.max(0, headT - 0.52);
 
-          pts.push({ x, y, radius });
+        for (let i = 0; i <= samples; i++) {
+          const u = i / samples;
+          const t = lerp(tailT, headT, u);
+          const mt = 1 - t;
+          const x =
+            mt * mt * mt * startX +
+            3 * mt * mt * t * ctrl1X +
+            3 * mt * t * t * ctrl2X +
+            t * t * t * crestCx;
+          const y =
+            mt * mt * mt * startY +
+            3 * mt * mt * t * ctrl1Y +
+            3 * mt * t * t * ctrl2Y +
+            t * t * t * crestCy;
+
+          const wave = Math.sin(u * Math.PI * 3.5 - elapsed * 7.5) * 4 * (1 - u * 0.6);
+          const taper = Math.sin(u * Math.PI);
+          const radius = Math.max(1.2, taper * Math.min(20, logoH * 0.22));
+          ribbonPts.push({ x, y: y + wave, radius });
         }
 
-        drawGlossyFluidRibbon(ctx, pts, ribbonAlpha, 'ink');
+        drawBotanicalInkRibbon(ctx, ribbonPts, ribbonFade * 0.94);
 
-        // Glossy liquid droplet head sphere at the leading crest
-        const headPt = pts[pts.length - 1];
-        if (headPt && ribbonAlpha > 0.05) {
-          ctx.save();
-          ctx.globalAlpha = ribbonAlpha;
-          const dropGrad = ctx.createRadialGradient(
-            headPt.x - headPt.radius * 0.3,
-            headPt.y - headPt.radius * 0.35,
-            headPt.radius * 0.12,
-            headPt.x,
-            headPt.y,
-            headPt.radius * 1.15,
-          );
-          dropGrad.addColorStop(0, '#5A6270');
-          dropGrad.addColorStop(0.26, '#15181E');
-          dropGrad.addColorStop(1, '#050608');
-          ctx.fillStyle = dropGrad;
+        // Emit periodic trail droplets & ripples along the ink path
+        if (elapsed >= nextRippleAt && ribbonProg < 0.95) {
+          const tip = ribbonPts[ribbonPts.length - 1];
+          ripples.push({
+            x: tip.x,
+            y: tip.y,
+            startTime: elapsed,
+            duration: 1.45,
+            maxRadius: Math.min(120, logoH * 1.2),
+            strength: 0.45,
+            tint: 'sage',
+          });
+          spawnBurst(tip.x, tip.y, 4, 24, 72, ['olive', 'brass', 'mist']);
+          nextRippleAt = elapsed + 0.24;
+        }
+      }
+
+      // 4. ACT 2 (0.72 - 1.90s): Precision Champagne-Brass & Pine Orbital Crest Ring around NS Emblem
+      const ringProg = easeInOutCubic((elapsed - 0.68) / 0.95);
+      const ringFadeOut = elapsed < 2.25 ? 1 : clamp01(1 - (elapsed - 2.25) / 0.75);
+
+      if (ringProg > 0.01 && !crestRippleFired) {
+        crestRippleFired = true;
+        ripples.push({
+          x: crestCx,
+          y: crestCy,
+          startTime: elapsed,
+          duration: 1.8,
+          maxRadius: crestR * 3.2,
+          strength: 0.72,
+          tint: 'brass',
+        });
+        ripples.push({
+          x: crestCx,
+          y: crestCy,
+          startTime: elapsed + 0.16,
+          duration: 1.95,
+          maxRadius: crestR * 4.2,
+          strength: 0.5,
+          tint: 'sage',
+        });
+        spawnBurst(crestCx, crestCy, 14, 42, 130, ['pine', 'olive', 'brass', 'mist']);
+      }
+
+      if (ringProg > 0.005 && ringFadeOut > 0.01) {
+        ctx.save();
+        // Outer brushed champagne-brass orbital arc
+        const outerR = crestR * 1.18;
+        const startAngle = -Math.PI * 0.68 + elapsed * 0.35;
+        const sweepAngle = Math.PI * 2 * ringProg;
+
+        ctx.beginPath();
+        ctx.arc(crestCx, crestCy, outerR, startAngle, startAngle + sweepAngle);
+        ctx.strokeStyle = `rgba(185, 163, 106, ${(0.88 * ringFadeOut).toFixed(3)})`;
+        ctx.lineWidth = Math.max(1.8, crestR * 0.042);
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // Inner counter-rotating forest-pine hairline arc
+        const innerR = crestR * 1.07;
+        const innerStart = Math.PI * 0.35 - elapsed * 0.28;
+        ctx.beginPath();
+        ctx.arc(crestCx, crestCy, innerR, innerStart, innerStart + sweepAngle * 0.86);
+        ctx.strokeStyle = `rgba(115, 123, 76, ${(0.62 * ringFadeOut).toFixed(3)})`;
+        ctx.lineWidth = Math.max(1.2, crestR * 0.024);
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // Glowing leading brass bead on the outer orbital tip
+        if (ringProg < 0.98) {
+          const tipAngle = startAngle + sweepAngle;
+          const bx = crestCx + Math.cos(tipAngle) * outerR;
+          const by = crestCy + Math.sin(tipAngle) * outerR;
+          const beadGlow = ctx.createRadialGradient(bx, by, 0, bx, by, 12);
+          beadGlow.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+          beadGlow.addColorStop(0.4, 'rgba(185, 163, 106, 0.7)');
+          beadGlow.addColorStop(1, 'rgba(185, 163, 106, 0)');
+          ctx.fillStyle = beadGlow;
           ctx.beginPath();
-          ctx.arc(headPt.x, headPt.y, headPt.radius * 1.08, 0, Math.PI * 2);
+          ctx.arc(bx, by, 12, 0, Math.PI * 2);
           ctx.fill();
-
-          // Tiny crisp wet catchlight dot on the ink head
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-          ctx.beginPath();
-          ctx.ellipse(
-            headPt.x - headPt.radius * 0.32,
-            headPt.y - headPt.radius * 0.32,
-            headPt.radius * 0.28,
-            headPt.radius * 0.14,
-            -0.55,
-            0,
-            Math.PI * 2,
-          );
-          ctx.fill();
-          ctx.restore();
         }
+        ctx.restore();
       }
 
-      // 5. PHASE 2 (0.72s -> 1.88s): Translucent Smoky Ink Veils Swirling Around Joie Emblem
-      if (elapsed >= 0.7 && elapsed <= 1.92) {
-        const sProg = clamp01((elapsed - 0.7) / 1.22);
-        const envelope = Math.sin(sProg * Math.PI);
-        const contract = lerp(1.36, 0.82, easeOutCubic(sProg));
-        const baseR = emblemW * 0.62 * contract;
+      // 5. NS Circular Emblem Materialization (0.85 - 1.68s)
+      const emblemP = clamp01((elapsed - 0.82) / 0.78);
+      const emblemAlpha = easeOutCubic(emblemP);
+      const emblemScale = lerp(0.84, 1.0, easeOutBack(emblemP));
 
-        drawSmokySwirlVeil(ctx, emblemCX, emblemCY, baseR * 1.16, sProg * 3.1, envelope * 0.92, 0.2);
-        drawSmokySwirlVeil(ctx, emblemCX, emblemCY, baseR * 0.94, -sProg * 2.5 + 1.4, envelope * 0.78, 2.1);
-        drawSmokySwirlVeil(ctx, emblemCX, emblemCY, baseR * 0.78, sProg * 4.2 + 2.7, envelope * 0.62, 4.4);
+      // 6. ACT 3 (1.35 - 2.55s): Horizontal Liquid Botanical Wave unveiling "NITA'S SALON" wordmark
+      const wordmarkRaw = clamp01((elapsed - 1.32) / 1.12);
+      const wordmarkProg = easeOutQuint(wordmarkRaw);
+
+      if (wordmarkRaw > 0.05 && !wordmarkRippleFired) {
+        wordmarkRippleFired = true;
+        ripples.push({
+          x: splitScreenX + (logoW - (splitScreenX - logoX)) * 0.45,
+          y: crestCy,
+          startTime: elapsed,
+          duration: 1.6,
+          maxRadius: logoW * 0.34,
+          strength: 0.38,
+          tint: 'sage',
+        });
       }
 
-      // 6. OFFICIAL JOIE SALON LOGO REVEAL (Emblem coalescence -> Horizontal wordmark wipe -> Metallic sheen)
-      if (elapsed >= 0.76 && logoReady && logoCtx) {
-        const bufW = Math.max(1, Math.ceil(logoW * dpr));
-        const bufH = Math.max(1, Math.ceil(logoH * dpr));
-        if (logoBuffer.width !== bufW || logoBuffer.height !== bufH) {
-          logoBuffer.width = bufW;
-          logoBuffer.height = bufH;
+      // Animated horizontal ink wave streak sweeping right across wordmark
+      if (wordmarkRaw > 0.005 && wordmarkRaw < 0.96) {
+        const waveStartX = splitScreenX - 6;
+        const waveEndX = logoX + logoW + 18;
+        const frontX = lerp(waveStartX, waveEndX, wordmarkProg);
+        const streakFade = Math.sin(wordmarkRaw * Math.PI);
+
+        const streakPts: RibbonPoint[] = [];
+        const streakLen = Math.min(180, logoW * 0.32);
+        const streakSamples = 20;
+        for (let i = 0; i <= streakSamples; i++) {
+          const u = i / streakSamples;
+          const x = frontX - (1 - u) * streakLen;
+          if (x < waveStartX - 24) continue;
+          const y = crestCy + Math.sin(u * Math.PI * 2.4 - elapsed * 10) * (logoH * 0.14);
+          const r = Math.sin(u * Math.PI) * Math.min(12, logoH * 0.11);
+          streakPts.push({ x, y, radius: Math.max(1, r) });
         }
+        drawBotanicalInkRibbon(ctx, streakPts, streakFade * 0.48);
 
-        logoCtx.save();
-        logoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        logoCtx.clearRect(0, 0, logoW, logoH);
-
-        // 6a. Emblem coalescence (0.76s -> 1.52s)
-        const embT = clamp01((elapsed - 0.76) / 0.74);
-        const embScale = lerp(0.74, 1, easeOutBack(embT));
-        const embAlpha = easeOutCubic(clamp01((elapsed - 0.76) / 0.42));
-
-        if (embAlpha > 0.005) {
-          logoCtx.save();
-          logoCtx.globalAlpha = embAlpha;
-          const ecx = emblemW * 0.5;
-          const ecy = logoH * 0.5;
-          logoCtx.translate(ecx, ecy);
-          logoCtx.scale(embScale, embScale);
-          logoCtx.rotate(lerp(-0.22, 0, easeOutQuint(embT)));
-          logoCtx.drawImage(
-            logoImg,
-            0,
-            0,
-            336,
-            333,
-            -ecx,
-            -ecy,
-            emblemW,
-            logoH,
-          );
-          logoCtx.restore();
-        }
-
-        // 6b. Wordmark horizontal liquid wipe reveal (1.68s -> 2.48s)
-        if (elapsed >= 1.66) {
-          const wordT = easeOutCubic((elapsed - 1.66) / 0.84);
-          const revealRight = emblemW + (logoW - emblemW) * wordT;
-
-          logoCtx.save();
-          logoCtx.beginPath();
-          logoCtx.rect(emblemW - 2, 0, Math.max(0, revealRight - emblemW + 4), logoH);
-          logoCtx.clip();
-
-          logoCtx.drawImage(
-            logoImg,
-            336,
-            0,
-            1895 - 336,
-            333,
-            emblemW,
-            0,
-            logoW - emblemW,
-            logoH,
-          );
-
-          // Soft feathery dissolve edge at the advancing ink wavefront
-          if (wordT < 0.995) {
-            const featherW = Math.max(18, logoW * 0.08);
-            logoCtx.globalCompositeOperation = 'destination-out';
-            const fadeGrad = logoCtx.createLinearGradient(
-              revealRight - featherW,
-              0,
-              revealRight + 2,
-              0,
-            );
-            fadeGrad.addColorStop(0, 'rgba(0,0,0,0)');
-            fadeGrad.addColorStop(1, 'rgba(0,0,0,1)');
-            logoCtx.fillStyle = fadeGrad;
-            logoCtx.fillRect(revealRight - featherW, 0, featherW + 6, logoH);
-          }
-          logoCtx.restore();
-        }
-
-        // 6c. Wet Glossy Reflection during Emblem Formation + Metallic Specular Sheen Sweep (2.75s -> 3.65s)
-        if (elapsed >= 0.85 && elapsed <= 1.75) {
-          const wetAlpha = Math.sin(clamp01((elapsed - 0.85) / 0.9) * Math.PI) * 0.32;
-          logoCtx.save();
-          logoCtx.globalCompositeOperation = 'source-atop';
-          const wetGrad = logoCtx.createLinearGradient(0, 0, emblemW, logoH);
-          wetGrad.addColorStop(0, `rgba(255,255,255,${wetAlpha.toFixed(3)})`);
-          wetGrad.addColorStop(0.45, 'rgba(255,255,255,0)');
-          wetGrad.addColorStop(1, `rgba(210,220,235,${(wetAlpha * 0.5).toFixed(3)})`);
-          logoCtx.fillStyle = wetGrad;
-          logoCtx.fillRect(0, 0, emblemW, logoH);
-          logoCtx.restore();
-        }
-
-        if (elapsed >= 2.7 && elapsed <= 3.72) {
-          const sheenT = easeInOutCubic((elapsed - 2.7) / 0.96);
-          const bandX = lerp(-logoW * 0.3, logoW * 1.32, sheenT);
-          const bandW = logoW * 0.24;
-
-          logoCtx.save();
-          logoCtx.globalCompositeOperation = 'source-atop';
-          const sheenGrad = logoCtx.createLinearGradient(
-            bandX - bandW,
-            0,
-            bandX + bandW,
-            logoH * 0.55,
-          );
-          sheenGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
-          sheenGrad.addColorStop(0.42, 'rgba(225, 232, 242, 0.34)');
-          sheenGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.72)');
-          sheenGrad.addColorStop(0.58, 'rgba(225, 232, 242, 0.34)');
-          sheenGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-          logoCtx.fillStyle = sheenGrad;
-          logoCtx.fillRect(0, 0, logoW, logoH);
-          logoCtx.restore();
-        }
-
-        logoCtx.restore();
-
-        // Composite the crisp alpha-masked logo onto the white studio stage
-        ctx.drawImage(logoBuffer, 0, 0, bufW, bufH, logoX, logoY, logoW, logoH);
-      }
-
-      // 7. PHASE 3 (1.58s -> 2.78s): Horizontal Silk-Ink Whip Streak -> Translucent Water Glass Splash
-      if (elapsed >= 1.56 && elapsed <= 2.86) {
-        const wProg = clamp01((elapsed - 1.56) / 1.24);
-        const headU = easeOutCubic(clamp01((elapsed - 1.56) / 0.92));
-        const tailU = easeInOutCubic(clamp01((elapsed - 1.88) / 0.92));
-
-        const streakStartX = logoX + emblemW * 0.88;
-        const streakEndX = width + width * 0.08;
-
-        const whipPts: RibbonPoint[] = [];
-        const smokePts: RibbonPoint[] = [];
-        const count = 34;
-
-        for (let i = 0; i <= count; i++) {
-          const frac = i / count;
-          const u = lerp(tailU, headU, frac);
-          const x = lerp(streakStartX, streakEndX, u);
-          const undulate = Math.sin(u * Math.PI * 5 - elapsed * 6) * logoH * 0.11 * Math.sin(frac * Math.PI);
-          const y = emblemCY + undulate;
-
-          // Razor-tapered needle point ahead, organic swell near middle
-          const bell = Math.sin(frac * Math.PI);
-          const inkRadius = Math.max(0.8, logoH * 0.145 * Math.pow(bell, 0.85) * (1 - wProg * 0.42));
-          whipPts.push({ x, y, radius: inkRadius });
-          smokePts.push({
-            x,
-            y: y + Math.cos(u * Math.PI * 4) * logoH * 0.09,
-            radius: inkRadius * 1.9,
+        if (Math.random() < 0.35) {
+          droplets.push({
+            x: frontX,
+            y: crestCy + (Math.random() - 0.5) * logoH * 0.65,
+            vx: lerp(22, 76, Math.random()),
+            vy: lerp(-28, 28, Math.random()),
+            r: lerp(1.2, 3.2, Math.random()),
+            alpha: lerp(0.35, 0.72, Math.random()),
+            life: 0,
+            maxLife: lerp(0.4, 0.85, Math.random()),
+            kind: Math.random() > 0.4 ? 'olive' : 'brass',
           });
         }
-
-        // Before the wave passes the end of "SALON", it's dark silk ink; past "SALON", it turns into crystal water!
-        const crystalMix = clamp01((elapsed - 2.15) / 0.35);
-        const fadeOut = elapsed > 2.52 ? 1 - clamp01((elapsed - 2.52) / 0.34) : 1;
-
-        if (crystalMix < 0.95) {
-          drawGlossyFluidRibbon(ctx, smokePts, (1 - crystalMix) * 0.72 * fadeOut, 'smoke');
-          drawGlossyFluidRibbon(ctx, whipPts, (1 - crystalMix) * 0.95 * fadeOut, 'ink');
-        }
-        if (crystalMix > 0.02) {
-          drawGlossyFluidRibbon(ctx, whipPts, crystalMix * 0.95 * fadeOut, 'water');
-        }
       }
 
-      // 8. Update & Draw Physically Simulated Ink & Water Droplets
+      // 7. Render the actual Nita's Salon Logo Sprite (NS Emblem + Fluid-Unveiled Wordmark)
+      const breath = elapsed > 2.35 ? 1 + Math.sin((elapsed - 2.35) * 2.2) * 0.006 : 1;
+
+      if (processedLogo) {
+        const srcSplit = processedLogo.emblemSplitX;
+        const srcW = processedLogo.width;
+        const srcH = processedLogo.height;
+        const destSplitW = (srcSplit / srcW) * logoW;
+
+        // 7a. NS Circular Emblem
+        if (emblemAlpha > 0.005) {
+          ctx.save();
+          ctx.globalAlpha = emblemAlpha;
+          ctx.translate(crestCx, crestCy);
+          ctx.scale(emblemScale * breath, emblemScale * breath);
+          ctx.translate(-crestCx, -crestCy);
+          ctx.drawImage(
+            processedLogo.canvas,
+            0,
+            0,
+            srcSplit,
+            srcH,
+            logoX,
+            logoY,
+            destSplitW,
+            logoH
+          );
+          ctx.restore();
+        }
+
+        // 7b. NITA'S SALON Wordmark with curved liquid wavefront clip
+        if (wordmarkProg > 0.005) {
+          const wordmarkDestX = logoX + destSplitW;
+          const wordmarkDestW = logoW - destSplitW;
+          const revealX = wordmarkDestX + wordmarkDestW * wordmarkProg;
+
+          ctx.save();
+          ctx.globalAlpha = clamp01(wordmarkRaw * 2.4);
+          ctx.translate(width * 0.5, crestCy);
+          ctx.scale(breath, breath);
+          ctx.translate(-width * 0.5, -crestCy);
+
+          // Curved organic fluid edge clipping path
+          ctx.beginPath();
+          ctx.moveTo(wordmarkDestX - 4, logoY - 12);
+          ctx.lineTo(revealX, logoY - 12);
+          const curveAmt = Math.sin(wordmarkRaw * Math.PI) * 18;
+          ctx.quadraticCurveTo(revealX + curveAmt, crestCy, revealX, logoY + logoH + 12);
+          ctx.lineTo(wordmarkDestX - 4, logoY + logoH + 12);
+          ctx.closePath();
+          ctx.clip();
+
+          // Slight horizontal slide-in settle for tactile polish
+          const slideX = lerp(12, 0, wordmarkProg);
+          ctx.drawImage(
+            processedLogo.canvas,
+            srcSplit,
+            0,
+            srcW - srcSplit,
+            srcH,
+            wordmarkDestX + slideX,
+            logoY,
+            wordmarkDestW,
+            logoH
+          );
+          ctx.restore();
+        }
+
+        // 8. ACT 4 (2.30 - 3.45s): Brushed Champagne-Brass (#B9A36A) Metallic Specular Sheen ONLY on inked strokes
+        const sheenRaw = clamp01((elapsed - 2.3) / 1.05);
+        if (sheenRaw > 0.005 && sheenRaw < 0.995 && sheenCtx) {
+          if (!sheenRippleFired) {
+            sheenRippleFired = true;
+            ripples.push({
+              x: width * 0.5,
+              y: crestCy,
+              startTime: elapsed,
+              duration: 1.45,
+              maxRadius: logoW * 0.48,
+              strength: 0.42,
+              tint: 'brass',
+            });
+          }
+
+          const bw = Math.max(1, Math.ceil(logoW * dpr));
+          const bh = Math.max(1, Math.ceil(logoH * dpr));
+          if (sheenBuffer.width !== bw || sheenBuffer.height !== bh) {
+            sheenBuffer.width = bw;
+            sheenBuffer.height = bh;
+          }
+
+          sheenCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          sheenCtx.clearRect(0, 0, logoW, logoH);
+          sheenCtx.globalCompositeOperation = 'source-over';
+          sheenCtx.drawImage(processedLogo.canvas, 0, 0, logoW, logoH);
+
+          sheenCtx.globalCompositeOperation = 'source-atop';
+          const bandX = lerp(-logoW * 0.35, logoW * 1.35, easeInOutCubic(sheenRaw));
+          const sheenGrad = sheenCtx.createLinearGradient(
+            bandX - logoW * 0.22,
+            0,
+            bandX + logoW * 0.22,
+            logoH
+          );
+          sheenGrad.addColorStop(0, 'rgba(185, 163, 106, 0)');
+          sheenGrad.addColorStop(0.35, 'rgba(185, 163, 106, 0.72)');
+          sheenGrad.addColorStop(0.5, 'rgba(255, 250, 236, 0.92)');
+          sheenGrad.addColorStop(0.65, 'rgba(185, 163, 106, 0.72)');
+          sheenGrad.addColorStop(1, 'rgba(185, 163, 106, 0)');
+          sheenCtx.fillStyle = sheenGrad;
+          sheenCtx.fillRect(0, 0, logoW, logoH);
+          sheenCtx.globalCompositeOperation = 'source-over';
+
+          ctx.save();
+          ctx.globalAlpha = Math.sin(sheenRaw * Math.PI) * 0.92;
+          ctx.translate(width * 0.5, crestCy);
+          ctx.scale(breath, breath);
+          ctx.translate(-width * 0.5, -crestCy);
+          ctx.drawImage(sheenBuffer, 0, 0, bw, bh, logoX, logoY, logoW, logoH);
+          ctx.restore();
+        }
+      } else {
+        drawVectorFallbackLogo(ctx, logoX, logoY, logoW, logoH, emblemAlpha, wordmarkProg);
+      }
+
+      // 9. Refined Brass Divider Rule & Botanical Salon Tagline (2.05s+)
+      const tagProg = easeOutCubic((elapsed - 2.0) / 0.75);
+      if (tagProg > 0.01) {
+        const dividerY = logoY + logoH + Math.max(20, logoH * 0.28);
+        const halfRule = Math.min(110, logoW * 0.22) * tagProg;
+
+        ctx.save();
+        ctx.globalAlpha = tagProg * 0.85;
+        const ruleGrad = ctx.createLinearGradient(
+          width * 0.5 - halfRule,
+          dividerY,
+          width * 0.5 + halfRule,
+          dividerY
+        );
+        ruleGrad.addColorStop(0, 'rgba(185, 163, 106, 0)');
+        ruleGrad.addColorStop(0.5, PALETTE.accent);
+        ruleGrad.addColorStop(1, 'rgba(185, 163, 106, 0)');
+        ctx.strokeStyle = ruleGrad;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(width * 0.5 - halfRule, dividerY);
+        ctx.lineTo(width * 0.5 + halfRule, dividerY);
+        ctx.stroke();
+
+        // Center brass diamond ornament
+        ctx.fillStyle = PALETTE.accent;
+        ctx.beginPath();
+        ctx.moveTo(width * 0.5, dividerY - 3);
+        ctx.lineTo(width * 0.5 + 3, dividerY);
+        ctx.lineTo(width * 0.5, dividerY + 3);
+        ctx.lineTo(width * 0.5 - 3, dividerY);
+        ctx.closePath();
+        ctx.fill();
+
+        const fontSize = Math.max(9.5, Math.min(12, logoW * 0.019));
+        ctx.font = `600 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+        ctx.fillStyle = PALETTE.brown;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.letterSpacing = '0.3em';
+        ctx.fillText(
+          'HAIR  ·  SKIN  ·  BRIDAL ATELIER',
+          width * 0.5,
+          dividerY + 14 + lerp(7, 0, tagProg)
+        );
+        ctx.restore();
+      }
+
+      // 10. Update & Draw Botanical Droplets
       for (let i = droplets.length - 1; i >= 0; i--) {
         const d = droplets[i];
         d.life += dt;
@@ -847,70 +883,66 @@ export function LiquidInkPreloader({ onComplete }: LiquidInkPreloaderProps) {
           droplets.splice(i, 1);
           continue;
         }
-        // Air drag + gentle gravity drift
-        const drag = Math.pow(0.24, dt);
-        d.vx *= drag;
-        d.vy = d.vy * drag + 10 * dt * (d.kind === 'water' ? 0.65 : 0.25);
-        d.x += d.vx * dt * 60;
-        d.y += d.vy * dt * 60;
+        const p = d.life / d.maxLife;
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+        d.vx *= 0.96;
+        d.vy = d.vy * 0.96 + 34 * dt;
 
-        const lifeRatio = d.life / d.maxLife;
-        const fade = lifeRatio < 0.12 ? lifeRatio / 0.12 : 1 - Math.pow((lifeRatio - 0.12) / 0.88, 1.8);
-        const curR = d.r * (1 - lifeRatio * 0.35);
-
+        const alpha = d.alpha * Math.pow(1 - p, 1.4);
         ctx.save();
-        ctx.globalAlpha = clamp01(d.alpha * fade);
-        if (d.kind === 'water') {
-          const wg = ctx.createRadialGradient(
-            d.x - curR * 0.3,
-            d.y - curR * 0.3,
-            curR * 0.1,
-            d.x,
-            d.y,
-            curR,
-          );
-          wg.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-          wg.addColorStop(0.55, 'rgba(182, 192, 206, 0.55)');
-          wg.addColorStop(1, 'rgba(100, 110, 126, 0.38)');
-          ctx.fillStyle = wg;
-          ctx.beginPath();
-          ctx.arc(d.x, d.y, curR, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (d.kind === 'mist') {
-          ctx.fillStyle = 'rgba(42, 48, 58, 0.55)';
-          ctx.beginPath();
-          ctx.arc(d.x, d.y, curR, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          ctx.fillStyle = '#0D0F13';
-          ctx.beginPath();
-          ctx.arc(d.x, d.y, curR, 0, Math.PI * 2);
-          ctx.fill();
-          if (curR > 1.7) {
-            ctx.fillStyle = 'rgba(255,255,255,0.65)';
-            ctx.beginPath();
-            ctx.arc(d.x - curR * 0.3, d.y - curR * 0.3, curR * 0.28, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
+        ctx.globalAlpha = alpha;
+        if (d.kind === 'pine') ctx.fillStyle = PALETTE.dark;
+        else if (d.kind === 'olive') ctx.fillStyle = PALETTE.primary;
+        else if (d.kind === 'brass') ctx.fillStyle = PALETTE.accent;
+        else ctx.fillStyle = PALETTE.secondary;
+
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, Math.max(0.6, d.r * (1 - p * 0.45)), 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       }
 
-      // 9. Subtle Studio Air Light Motes during Final Hold
-      if (elapsed > 2.3) {
-        const moteEnv = clamp01((elapsed - 2.3) / 0.8);
+      // 11. Floating Champagne-Brass & Sage Ambient Motes
+      const moteEnv = clamp01((elapsed - 0.8) / 1.1);
+      if (moteEnv > 0.01) {
         ctx.save();
         for (const m of ambientMotes) {
-          const mx = m.x * width + Math.sin(elapsed * m.speed + m.phase) * 14;
-          const my = m.y * height - (elapsed - 2.3) * m.speed * 10;
-          const twinkle = 0.25 + 0.75 * Math.abs(Math.sin(elapsed * 1.9 + m.phase));
-          ctx.fillStyle = `rgba(255, 255, 255, ${(0.55 * moteEnv * twinkle).toFixed(3)})`;
+          const mx = m.x * width + Math.sin(elapsed * m.speed + m.phase) * 16;
+          const my = m.y * height - elapsed * m.speed * 11;
+          const wrappedY = ((my % height) + height) % height;
+          const twinkle = 0.22 + 0.78 * Math.abs(Math.sin(elapsed * 1.8 + m.phase));
+          ctx.fillStyle = m.brass
+            ? `rgba(185, 163, 106, ${(0.42 * moteEnv * twinkle).toFixed(3)})`
+            : `rgba(115, 123, 76, ${(0.28 * moteEnv * twinkle).toFixed(3)})`;
           ctx.beginPath();
-          ctx.arc(mx, my, m.size, 0, Math.PI * 2);
+          ctx.arc(mx, wrappedY, m.size, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
       }
+
+      // 12. Slim Botanical Progress Hairline along the bottom
+      const progress = clamp01(elapsed / TOTAL_DURATION);
+      const barW = Math.min(200, width * 0.46);
+      const barX = (width - barW) * 0.5;
+      const barY = height - 42;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(163, 172, 150, 0.32)';
+      ctx.beginPath();
+      ctx.roundRect(barX, barY, barW, 2, 1);
+      ctx.fill();
+
+      const barGrad = ctx.createLinearGradient(barX, barY, barX + barW, barY);
+      barGrad.addColorStop(0, PALETTE.primary);
+      barGrad.addColorStop(0.65, PALETTE.dark);
+      barGrad.addColorStop(1, PALETTE.accent);
+      ctx.fillStyle = barGrad;
+      ctx.beginPath();
+      ctx.roundRect(barX, barY, Math.max(2, barW * easeOutCubic(progress)), 2, 1);
+      ctx.fill();
+      ctx.restore();
 
       if (elapsed >= TOTAL_DURATION) {
         finishIntro();
@@ -934,9 +966,9 @@ export function LiquidInkPreloader({ onComplete }: LiquidInkPreloaderProps) {
     <div
       role="status"
       aria-live="polite"
-      aria-label="Loading Joie Salon"
-      className={`fixed inset-0 z-[9999] bg-[#F7F8FA] transition-all duration-[620ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        exiting ? 'pointer-events-none opacity-0 scale-[1.03]' : 'opacity-100 scale-100'
+      aria-label="Loading Nita's Salon"
+      className={`fixed inset-0 z-[9999] bg-[#F7F5EE] transition-all duration-[560ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        exiting ? 'pointer-events-none opacity-0 scale-[1.02]' : 'opacity-100 scale-100'
       }`}
     >
       <canvas
@@ -948,7 +980,7 @@ export function LiquidInkPreloader({ onComplete }: LiquidInkPreloaderProps) {
       <button
         type="button"
         onClick={finishIntro}
-        className="fixed bottom-6 right-6 z-10 rounded-full border border-[#232C3B]/15 bg-white/75 px-4 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#232C3B]/70 transition-all hover:border-[#232C3B]/35 hover:bg-white hover:text-[#232C3B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#232C3B]/40"
+        className="fixed bottom-6 right-6 z-10 rounded-full border border-[#394638]/25 bg-[#FFFFFF]/85 px-4 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#394638] backdrop-blur-sm transition-all hover:border-[#394638] hover:bg-[#394638] hover:text-[#FFFFFF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#737B4C]"
       >
         Skip
       </button>
