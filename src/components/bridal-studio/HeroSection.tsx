@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -9,7 +11,6 @@ import {
   MoveHorizontal,
   Shuffle,
   Sparkles,
-  Sun,
   Wand2,
   Wind,
   X,
@@ -30,7 +31,7 @@ import {
 
 interface HeroSectionProps {
   onOpenContact: (prefill?: string) => void;
-  revealToken?:number;
+  revealToken?: number;
 }
 
 const LIGHTING_OPTIONS: Array<{ id: LightingMood; label: string }> = [
@@ -39,9 +40,19 @@ const LIGHTING_OPTIONS: Array<{ id: LightingMood; label: string }> = [
   { id: 'candle', label: 'Candlelight' },
 ];
 
-export function HeroSection({ onOpenContact,revealToken=0 }: HeroSectionProps) {
+const SHORT_DRAPE_LABELS: Record<BridalOutfitId, string> = {
+  olive: 'Olive',
+  pastel: 'Blush',
+  ivory: 'Ivory',
+  emerald: 'Emerald',
+};
+
+export function HeroSection({ onOpenContact, revealToken = 0 }: HeroSectionProps) {
   const brideRef = useRef<LivingBrideHandle | null>(null);
-  useEffect(()=>{if(revealToken>0)brideRef.current?.triggerWelcome()},[revealToken]);
+  useEffect(() => {
+    if (revealToken > 0) brideRef.current?.triggerWelcome();
+  }, [revealToken]);
+
   const portraitStageRef = useRef<HTMLDivElement | null>(null);
   const [beforeMode, setBeforeMode] = useState(false);
   const [compareMode, setCompareMode] = useState<CompareMode>('lens');
@@ -124,12 +135,19 @@ export function HeroSection({ onOpenContact,revealToken=0 }: HeroSectionProps) {
   // Quick studio keyboard shortcuts when not typing in an input
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      const hero=document.getElementById('top');
-      if(!hero||hero.closest('[inert]'))return;
-      const bounds=hero.getBoundingClientRect();
-      if(bounds.bottom<0||bounds.top>innerHeight)return;
+      const hero = document.getElementById('top');
+      if (!hero || hero.closest('[inert]')) return;
+      const bounds = hero.getBoundingClientRect();
+      if (bounds.bottom < 0 || bounds.top > innerHeight) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
-      if ((e.target as HTMLElement | null)?.isContentEditable || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (
+        (e.target as HTMLElement | null)?.isContentEditable ||
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT'
+      ) {
+        return;
+      }
       if (e.key === '1') setOutfit('olive');
       else if (e.key === '2') setOutfit('pastel');
       else if (e.key === '3') setOutfit('ivory');
@@ -143,18 +161,14 @@ export function HeroSection({ onOpenContact,revealToken=0 }: HeroSectionProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const heroTintBg =
-    lighting === 'golden'
-      ? 'bg-[#F8F0E2]'
-      : lighting === 'candle'
-      ? 'bg-[#F0EBDD]'
-      : 'bg-[#F7F5EE]';
+  const radiancePct = Math.round(glowIntensity * 100);
 
   return (
     <section
       id="top"
+      data-lighting={lighting}
       aria-label="Interactive bridal styling studio"
-      className={`bridal-studio relative min-h-screen lg:h-screen flex flex-col justify-between transition-colors duration-700 overflow-hidden ${heroTintBg}`}
+      className="bridal-studio relative min-h-screen lg:h-screen flex flex-col justify-between transition-colors duration-700 overflow-hidden"
       style={{ overflowX: 'clip' }}
     >
       {/* Subtle Studio Camera Flash Overlay on Snap Look */}
@@ -171,89 +185,60 @@ export function HeroSection({ onOpenContact,revealToken=0 }: HeroSectionProps) {
         )}
       </AnimatePresence>
 
-      {/* Subtle Concentric Blush Arch centered behind the Bride */}
+      {/* Concentric Botanical Arch centered behind the Bride */}
       <div
         aria-hidden="true"
-        className="pointer-events-none select-none absolute left-1/2 -translate-x-1/2 bottom-0 w-[min(92vw,680px)] h-[93%] rounded-t-full border border-[#DFDEC9] transition-all duration-700"
-        style={{
-          background:
-            lighting === 'golden'
-              ? 'radial-gradient(ellipse at 55% 36%, rgba(236, 216, 173, 0.52) 0%, rgba(253, 243, 236, 0) 70%)'
-              : lighting === 'candle'
-              ? 'radial-gradient(ellipse at 50% 42%, rgba(224, 207, 167, 0.5) 0%, rgba(248, 236, 234, 0) 72%)'
-              : 'radial-gradient(ellipse at 50% 42%, rgba(218, 221, 192, 0.45) 0%, rgba(253, 246, 247, 0) 70%)',
-        }}
+        className="bridal-arch pointer-events-none select-none absolute left-1/2 -translate-x-1/2 bottom-0 w-[min(92vw,680px)] h-[93%] rounded-t-full transition-all duration-700"
       >
-        <div className="absolute inset-3.5 sm:inset-5 bottom-0 rounded-t-full border border-[#E8E5D5]" />
-      </div>
-
-      {/* Subtle Editorial Scrolling Ribbon behind the Bride Silhouette */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none select-none absolute inset-x-0 bottom-[14%] sm:bottom-[15%] z-[2] overflow-hidden"
-      >
-        <div className="bridal-ribbon-track">
-          {[0, 1, 2, 3].map((idx) => (
-            <span
-              key={idx}
-              className="font-serif-editorial font-light text-[#DEDCC9] whitespace-nowrap pr-12 leading-none"
-              style={{ fontSize: 'clamp(4rem, 9.2vw, 8.2rem)' }}
-            >
-              Your day. Your glow.&nbsp;
-            </span>
-          ))}
-        </div>
+        <div className="bridal-arch__inner absolute inset-3.5 sm:inset-5 bottom-0 rounded-t-full" />
       </div>
 
       {/* Main 3-Zone Editorial Hero Grid */}
-      <div className="studio-grid relative z-20 flex-1 w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-10 lg:pt-0 grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-center gap-8 lg:gap-6 lg:pointer-events-none">
-        {/* Left Editorial Column */}
-        <div className="studio-intro flex flex-col items-start lg:self-center lg:-mt-10 max-w-sm pointer-events-auto">
-          <FadeIn delay={0} y={16}>
-            <div className="flex items-center gap-3 mb-5">
-              <span className="w-7 h-px bg-[#858B60]" aria-hidden="true" />
-              <span className="text-[11px] uppercase tracking-[0.22em] text-[#565E37] font-medium">
-                The Bridal Edit
-              </span>
+      <div className="studio-grid relative z-20 flex-1 w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-8 lg:pt-0 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-8 lg:gap-6 lg:pointer-events-none">
+        {/* LEFT SIDE: Unboxed Haute-Couture Editorial Masthead */}
+        <div className="studio-intro flex flex-col items-start lg:self-center lg:-mt-8 max-w-[375px] pointer-events-auto">
+          <FadeIn delay={0} y={14}>
+            <div className="studio-kicker flex items-center gap-3 mb-5">
+              <span className="studio-kicker__rule" aria-hidden="true" />
+              <span className="studio-kicker__text">Nita&rsquo;s Salon</span>
+              <span className="studio-kicker__sep" aria-hidden="true">·</span>
+              <span className="studio-kicker__text">Rajkot</span>
             </div>
           </FadeIn>
 
-          <FadeIn delay={0.12} y={28}>
-            <h1
-              className="font-serif-editorial font-normal text-[#222420] leading-[0.98] tracking-[-0.02em]"
-              style={{ fontSize: 'clamp(3.1rem, 5.2vw, 5.15rem)' }}
-            >
-              Your day.
-              <br />
-              Your kind of
-              <br />
-              <span className="italic text-[#646D40]">beautiful.</span>
+          <FadeIn delay={0.1} y={24}>
+            <h1 className="studio-headline font-serif-editorial">
+              <span className="studio-headline__line">Your day,</span>
+              <span className="studio-headline__line studio-headline__line--italic">
+                timelessly
+              </span>
+              <span className="studio-headline__line">
+                beautiful<span className="studio-headline__dot">.</span>
+              </span>
             </h1>
           </FadeIn>
 
-          <FadeIn delay={0.25} y={20}>
-            <p className="text-sm text-[#55594D] font-normal leading-relaxed mt-6 max-w-[260px]">
-              Still you. Just a little more unforgettable.
-              <br />
-              Bridal artistry, made personal.
+          <FadeIn delay={0.22} y={18}>
+            <p className="studio-subcopy mt-5">
+              Still you &mdash; only more luminous. Bespoke bridal hair, skin artistry &amp; couture draping tailored to your light.
             </p>
           </FadeIn>
 
-          <FadeIn delay={0.38} y={20} className="mt-7 flex items-center gap-3">
-            <Magnet padding={48} strength={4}>
+          <FadeIn delay={0.32} y={16} className="mt-7 flex flex-wrap items-center gap-5">
+            <Magnet padding={44} strength={4}>
               <button
                 type="button"
                 onClick={() =>
                   onOpenContact(
-                    `Interested in ${activeOutfit.label} bridal look (${activeLighting.label} lighting).`
+                    `Interested in ${activeOutfit.label} bridal look (${activeLighting.label} lighting, ${radiancePct}% radiance).`
                   )
                 }
                 onPointerEnter={() => setCtaHovering(true)}
                 onPointerLeave={() => setCtaHovering(false)}
-                className="group cursor-pointer inline-flex items-center gap-4 rounded-full bg-[#737B4C] pl-6 pr-2 py-2 text-white text-sm font-medium tracking-wide shadow-[0_12px_28px_rgba(57,70,56,0.22)] transition-all duration-200 hover:bg-[#394638] hover:shadow-[0_16px_32px_rgba(57,70,56,0.28)] active:scale-[0.98] whitespace-nowrap shrink-0"
+                className="studio-cta-primary group cursor-pointer inline-flex items-center gap-4 rounded-full pl-6 pr-2 py-2 text-sm font-medium tracking-wide transition-all duration-200 active:scale-[0.98] whitespace-nowrap shrink-0"
               >
                 <span>Plan your bridal look</span>
-                <span className="w-9 h-9 rounded-full bg-white text-[#737B4C] flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                <span className="studio-cta-primary__orb w-9 h-9 rounded-full flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                   <ArrowUpRight className="w-4 h-4" />
                 </span>
               </button>
@@ -262,77 +247,139 @@ export function HeroSection({ onOpenContact,revealToken=0 }: HeroSectionProps) {
             <button
               type="button"
               onClick={handleSurpriseStyle}
-              title="Surprise bridal combination"
               aria-label="Try a surprise bridal look combination"
-              className="cursor-pointer w-11 h-11 rounded-full border border-[#D7D8C3] bg-white/80 text-[#737B4C] flex items-center justify-center transition-all duration-200 hover:border-[#646D40] hover:bg-white hover:rotate-12 shrink-0"
+              className="studio-shuffle-link group cursor-pointer inline-flex items-center gap-2 text-xs font-medium tracking-wide transition-colors whitespace-nowrap shrink-0"
             >
-              <Shuffle className="w-4 h-4" />
+              <Shuffle className="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-180" />
+              <span>Surprise edit</span>
             </button>
           </FadeIn>
 
-          <FadeIn delay={0.48} y={16} className="mt-7">
-            <div className="w-36 h-px bg-[#DCDCC7] mb-3.5" aria-hidden="true" />
-            <p className="text-[10px] uppercase tracking-[0.2em] text-[#5D654A] font-medium">
-              Nita's Salon &nbsp;|&nbsp; Rajkot
-            </p>
+          <FadeIn delay={0.44} y={14} className="studio-footnote mt-8 w-full max-w-[310px]">
+            <div className="studio-footnote__row">
+              <span>The Bridal Edit</span>
+              <span aria-hidden="true">·</span>
+              <span>Private Appointments</span>
+            </div>
           </FadeIn>
         </div>
 
-        {/* Center Spacer on desktop */}
-        <div className="hidden lg:block lg:w-[clamp(400px,36vw,540px)] pointer-events-none" />
+        {/* Center Spacer on desktop for the Living Bride Portrait */}
+        <div className="hidden lg:block lg:w-[clamp(390px,35vw,520px)] pointer-events-none" />
 
-        <FadeIn delay={0.2} y={16} className="studio-settings pointer-events-auto">
-          <section className="studio-panel" aria-labelledby="studio-panel-title">
-            <header className="studio-panel__header">
-              <Sparkles aria-hidden="true" className="size-5 shrink-0" />
-              <h2 id="studio-panel-title" className="font-serif-editorial">Style your bridal look</h2>
+        {/* RIGHT SIDE: Weightless, Zero-Box Editorial Atelier Controls */}
+        <FadeIn delay={0.18} y={16} className="studio-atelier pointer-events-auto">
+          <div className="studio-atelier__inner" aria-labelledby="studio-atelier-title">
+            <header className="studio-atelier__head">
+              <p className="studio-atelier__eyebrow">Live Bridal Studio</p>
+              <h2 id="studio-atelier-title" className="studio-atelier__title font-serif-editorial">
+                Curate <em>her look</em>
+              </h2>
             </header>
 
-            <div className="studio-panel__body">
-              <fieldset>
-                <legend>Lehenga</legend>
-                <div className="studio-panel__swatches">
-                  {BRIDAL_OUTFITS.map((item) => (
+            {/* 1. Couture Drape — Tactile Circular Swatch Medallions */}
+            <fieldset className="studio-atelier__group">
+              <div className="studio-atelier__label-row">
+                <legend className="studio-atelier__label">Couture Drape</legend>
+                <span className="studio-atelier__value font-serif-editorial">
+                  {activeOutfit.label}
+                </span>
+              </div>
+
+              <div className="studio-drape-row" role="radiogroup" aria-label="Select bridal lehenga drape">
+                {BRIDAL_OUTFITS.map((item) => {
+                  const isSelected = outfit === item.id;
+                  return (
                     <button
                       key={item.id}
                       type="button"
+                      role="radio"
+                      aria-checked={isSelected}
                       aria-label={`Switch lehenga to ${item.label}`}
-                      aria-pressed={outfit === item.id}
                       onClick={() => {
                         setBeforeMode(false);
                         setOutfit(item.id);
                         announceReaction(`Couture drape: ${item.label}`);
                       }}
+                      className="studio-drape-btn group"
+                      data-active={isSelected}
                     >
-                      <span aria-hidden="true" style={{ backgroundColor: item.swatch }} />
-                      {item.label}
+                      <span className="studio-drape-btn__ring-wrap">
+                        {isSelected && (
+                          <motion.span
+                            layoutId="active-drape-orbit"
+                            className="studio-drape-btn__orbit"
+                            transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                          />
+                        )}
+                        <span
+                          aria-hidden="true"
+                          className="studio-drape-btn__disc"
+                          style={{
+                            background: `radial-gradient(circle at 32% 28%, ${item.accent}66 0%, ${item.swatch} 54%, ${item.swatch} 100%)`,
+                          }}
+                        />
+                      </span>
+                      <span className="studio-drape-btn__name">
+                        {SHORT_DRAPE_LABELS[item.id]}
+                      </span>
                     </button>
-                  ))}
-                </div>
-              </fieldset>
+                  );
+                })}
+              </div>
+            </fieldset>
 
-              <fieldset>
-                <legend><Sun aria-hidden="true" className="size-3.5" /> Lighting</legend>
-                <div className="studio-panel__lighting">
-                  {LIGHTING_OPTIONS.map((option) => (
+            {/* 2. Ambience Lighting — Unboxed Editorial Hairline Tabs */}
+            <fieldset className="studio-atelier__group">
+              <div className="studio-atelier__label-row">
+                <legend className="studio-atelier__label">Lighting Mood</legend>
+              </div>
+
+              <div className="studio-mood-tabs" role="radiogroup" aria-label="Select studio lighting mood">
+                {LIGHTING_OPTIONS.map((option) => {
+                  const isSelected = lighting === option.id;
+                  return (
                     <button
                       key={option.id}
                       type="button"
-                      aria-pressed={lighting === option.id}
+                      role="radio"
+                      aria-checked={isSelected}
                       onClick={() => {
                         setLighting(option.id);
                         announceReaction(`${option.label} lighting`);
                       }}
+                      className="studio-mood-tab"
+                      data-active={isSelected}
                     >
-                      {option.label}
+                      <span>{option.label}</span>
+                      {isSelected && (
+                        <motion.span
+                          layoutId="active-lighting-rule"
+                          className="studio-mood-tab__rule"
+                          transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                        />
+                      )}
                     </button>
-                  ))}
-                </div>
-              </fieldset>
+                  );
+                })}
+              </div>
+            </fieldset>
 
-              <div className="studio-panel__radiance">
-                <label htmlFor="studio-radiance">Skin radiance</label>
-                <output htmlFor="studio-radiance">{Math.round(glowIntensity * 100)}%</output>
+            {/* 3. Skin Radiance — Ultra-Slim Brass Fader */}
+            <div className="studio-atelier__group">
+              <div className="studio-atelier__label-row">
+                <label htmlFor="studio-radiance" className="studio-atelier__label">
+                  Skin Radiance
+                </label>
+                <output
+                  htmlFor="studio-radiance"
+                  className="studio-atelier__metric tabular-nums"
+                >
+                  {radiancePct}%
+                </output>
+              </div>
+
+              <div className="studio-fader">
                 <input
                   id="studio-radiance"
                   type="range"
@@ -342,21 +389,25 @@ export function HeroSection({ onOpenContact,revealToken=0 }: HeroSectionProps) {
                   value={glowIntensity}
                   onChange={(event) => setGlowIntensity(Number(event.target.value))}
                   style={{
-                    background: `linear-gradient(to right, #737B4C ${glowIntensity * 100}%, #DDDCC7 ${glowIntensity * 100}%)`,
+                    background: `linear-gradient(to right, var(--hero-accent) ${radiancePct}%, var(--hero-track) ${radiancePct}%)`,
                   }}
                 />
               </div>
             </div>
 
-            <a className="studio-panel__link" href="#gallery">
-              Explore our bridal stories
-              <ArrowUpRight aria-hidden="true" className="size-4" />
+            {/* 4. Editorial Link — Open Hairline Anchor */}
+            <a className="studio-atelier__story-link group" href="#gallery">
+              <span>Explore bridal stories</span>
+              <ArrowUpRight
+                aria-hidden="true"
+                className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
             </a>
-          </section>
+          </div>
         </FadeIn>
       </div>
 
-      {/* Single Full Waist-Up Living Bridal Portrait + Optional Split Wipe Curtain */}
+      {/* Single Full Waist-Up Living Bridal Portrait + Optional Split Wipe Curtain (PRESERVED) */}
       <div
         ref={portraitStageRef}
         className="studio-portrait relative mx-auto w-[min(92vw,420px)] lg:mx-0 lg:absolute lg:left-1/2 lg:-translate-x-1/2 lg:bottom-0 z-10 lg:w-[clamp(440px,73vh,610px)]"
@@ -384,7 +435,7 @@ export function HeroSection({ onOpenContact,revealToken=0 }: HeroSectionProps) {
             className="absolute inset-y-8 z-30 pointer-events-none"
             style={{ left: `${splitPosition * 100}%` }}
           >
-            <div className="w-px h-full bg-[#646D40]/75 shadow-[0_0_12px_rgba(158,43,87,0.4)]" />
+            <div className="w-px h-full bg-[#737B4C]/80 shadow-[0_0_12px_rgba(185,163,106,0.45)]" />
             <button
               type="button"
               onPointerDown={(e) => {
@@ -397,10 +448,10 @@ export function HeroSection({ onOpenContact,revealToken=0 }: HeroSectionProps) {
             >
               <MoveHorizontal className="w-4 h-4" />
             </button>
-            <span className="absolute top-3 right-3 text-[10px] uppercase tracking-[0.18em] text-[#737B4C] bg-[#F7F5EE]/90 px-2 py-0.5 rounded-full border border-[#DDDCC7]">
+            <span className="absolute top-3 right-3 text-[10px] uppercase tracking-[0.18em] text-[#737B4C] bg-[#F7F5EE]/90 px-2 py-0.5 rounded-full border border-[#A3AC96]/45">
               Before
             </span>
-            <span className="absolute top-3 left-3 text-[10px] uppercase tracking-[0.18em] text-white bg-[#737B4C]/90 px-2 py-0.5 rounded-full">
+            <span className="absolute top-3 left-3 text-[10px] uppercase tracking-[0.18em] text-white bg-[#737B4C]/95 px-2 py-0.5 rounded-full">
               Bridal
             </span>
           </div>
@@ -415,24 +466,24 @@ export function HeroSection({ onOpenContact,revealToken=0 }: HeroSectionProps) {
             animate={{ opacity: 1, y: 0, scale: 1, rotate: -1 }}
             exit={{ opacity: 0, y: 18, scale: 0.94 }}
             transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed bottom-20 left-6 z-40 w-[230px] sm:w-[250px] rounded-2xl border border-[#DDDCC7] bg-white p-3 shadow-[0_24px_60px_rgba(34,36,32,0.22)]"
+            className="studio-snapshot fixed bottom-20 left-6 z-40 w-[230px] sm:w-[250px] rounded-2xl p-3"
             aria-label="Captured bridal look card"
           >
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] uppercase tracking-[0.18em] text-[#5D654A] font-medium">
+              <span className="studio-snapshot__label text-[10px] uppercase tracking-[0.18em] font-medium">
                 Bridal Look Card
               </span>
               <button
                 type="button"
                 onClick={() => setSnapshot(null)}
                 aria-label="Dismiss snapshot"
-                className="cursor-pointer rounded-full p-1 text-[#565E37] hover:bg-[#F7F5EE]"
+                className="studio-snapshot__close cursor-pointer rounded-full p-1"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-[#DFDEC9] bg-[#F7F5EE] aspect-[3/4] mb-2.5">
+            <div className="overflow-hidden rounded-xl border border-[#A3AC96]/35 bg-[#F7F5EE] aspect-[3/4] mb-2.5">
               <img
                 src={snapshot.dataUrl}
                 alt={`Captured ${snapshot.outfitLabel} bridal look`}
@@ -444,7 +495,7 @@ export function HeroSection({ onOpenContact,revealToken=0 }: HeroSectionProps) {
               <a
                 href={snapshot.dataUrl}
                 download={`nitas-bridal-${outfit}.png`}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D7D8C3] py-1.5 text-[11px] font-medium text-[#394638] hover:border-[#646D40] transition-colors whitespace-nowrap"
+                className="studio-snapshot__dl flex-1 inline-flex items-center justify-center gap-1.5 rounded-full py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Save PNG</span>
@@ -465,9 +516,9 @@ export function HeroSection({ onOpenContact,revealToken=0 }: HeroSectionProps) {
         )}
       </AnimatePresence>
 
-      {/* Bottom Interactive Studio Action Bar */}
+      {/* Bottom Interactive Studio Action Bar (All Interactive Effects Preserved) */}
       <div className="studio-actions relative z-20 w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pb-5 sm:pb-7 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-[#55594D] font-normal tracking-wide min-h-[18px]">
+        <p className="studio-actions__hint text-xs font-normal tracking-wide min-h-[18px]">
           {reactionNote
             ? reactionNote
             : beforeMode && compareMode === 'split'
@@ -481,9 +532,9 @@ export function HeroSection({ onOpenContact,revealToken=0 }: HeroSectionProps) {
           <button
             type="button"
             onClick={() => brideRef.current?.triggerPetals()}
-            className="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-[#D7D8C3] bg-[#F7F5EE]/90 backdrop-blur-sm px-3.5 py-2 text-xs font-medium text-[#394638] transition-colors hover:border-[#646D40] hover:bg-white whitespace-nowrap shrink-0"
+            className="studio-fx-btn"
           >
-            <Flower2 className="w-3.5 h-3.5 text-[#646D40]" />
+            <Flower2 className="w-3.5 h-3.5 text-[#737B4C]" />
             <span>Petals</span>
           </button>
 
@@ -497,11 +548,8 @@ export function HeroSection({ onOpenContact,revealToken=0 }: HeroSectionProps) {
               });
             }}
             aria-pressed={breezeOn}
-            className={`cursor-pointer inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-              breezeOn
-                ? 'border-[#737B4C] bg-[#737B4C] text-white'
-                : 'border-[#D7D8C3] bg-[#F7F5EE]/90 backdrop-blur-sm text-[#394638] hover:border-[#646D40] hover:bg-white'
-            }`}
+            className="studio-fx-btn"
+            data-active={breezeOn}
           >
             <Wind className="w-3.5 h-3.5" />
             <span>Breeze</span>
@@ -510,18 +558,18 @@ export function HeroSection({ onOpenContact,revealToken=0 }: HeroSectionProps) {
           <button
             type="button"
             onClick={() => brideRef.current?.triggerKiss()}
-            className="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-[#D7D8C3] bg-[#F7F5EE]/90 backdrop-blur-sm px-3.5 py-2 text-xs font-medium text-[#394638] transition-colors hover:border-[#646D40] hover:bg-white whitespace-nowrap shrink-0"
+            className="studio-fx-btn"
           >
-            <Heart className="w-3.5 h-3.5 text-[#646D40]" />
+            <Heart className="w-3.5 h-3.5 text-[#737B4C]" />
             <span>Kiss</span>
           </button>
 
           <button
             type="button"
             onClick={() => brideRef.current?.triggerSparkle()}
-            className="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-[#D7D8C3] bg-[#F7F5EE]/90 backdrop-blur-sm px-3.5 py-2 text-xs font-medium text-[#394638] transition-colors hover:border-[#646D40] hover:bg-white whitespace-nowrap shrink-0"
+            className="studio-fx-btn"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#B5893D]" />
+            <Sparkles className="w-3.5 h-3.5 text-[#B9A36A]" />
             <span>Shimmer</span>
           </button>
 
@@ -535,11 +583,9 @@ export function HeroSection({ onOpenContact,revealToken=0 }: HeroSectionProps) {
               });
             }}
             aria-pressed={glowTrailOn}
-            className={`cursor-pointer inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-              glowTrailOn
-                ? 'border-[#B5893D] bg-[#B5893D] text-white'
-                : 'border-[#D7D8C3] bg-[#F7F5EE]/90 backdrop-blur-sm text-[#394638] hover:border-[#646D40] hover:bg-white'
-            }`}
+            className="studio-fx-btn"
+            data-active={glowTrailOn}
+            data-tone="brass"
           >
             <Wand2 className="w-3.5 h-3.5" />
             <span>Glow Dust</span>
@@ -548,21 +594,21 @@ export function HeroSection({ onOpenContact,revealToken=0 }: HeroSectionProps) {
           <button
             type="button"
             onClick={handleCaptureLook}
-            className="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-[#D7D8C3] bg-[#F7F5EE]/90 backdrop-blur-sm px-3.5 py-2 text-xs font-medium text-[#394638] transition-colors hover:border-[#646D40] hover:bg-white whitespace-nowrap shrink-0"
+            className="studio-fx-btn"
           >
             <Camera className="w-3.5 h-3.5 text-[#737B4C]" />
             <span>Snap Look</span>
           </button>
 
           {beforeMode && (
-            <div className="inline-flex items-center p-0.5 rounded-full border border-[#D7D8C3] bg-white/90">
+            <div className="studio-compare-toggle inline-flex items-center p-0.5 rounded-full">
               <button
                 type="button"
                 onClick={() => setCompareMode('lens')}
                 className={`cursor-pointer px-2.5 py-1.5 rounded-full text-[11px] font-medium transition-colors whitespace-nowrap ${
                   compareMode === 'lens'
                     ? 'bg-[#737B4C] text-white'
-                    : 'text-[#55594D] hover:text-[#222420]'
+                    : 'studio-compare-toggle__idle'
                 }`}
               >
                 Lens
@@ -573,7 +619,7 @@ export function HeroSection({ onOpenContact,revealToken=0 }: HeroSectionProps) {
                 className={`cursor-pointer px-2.5 py-1.5 rounded-full text-[11px] font-medium transition-colors whitespace-nowrap ${
                   compareMode === 'split'
                     ? 'bg-[#737B4C] text-white'
-                    : 'text-[#55594D] hover:text-[#222420]'
+                    : 'studio-compare-toggle__idle'
                 }`}
               >
                 Split
@@ -588,18 +634,15 @@ export function HeroSection({ onOpenContact,revealToken=0 }: HeroSectionProps) {
                 const next = !prev;
                 announceReaction(
                   next
-                    ? 'Before compare active -- use Lens or Split Wipe'
+                    ? 'Before compare active — use Lens or Split Wipe'
                     : 'Full bridal look'
                 );
                 return next;
               });
             }}
             aria-pressed={beforeMode}
-            className={`cursor-pointer inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-medium transition-all duration-200 whitespace-nowrap shrink-0 ${
-              beforeMode
-                ? 'border-[#646D40] bg-[#646D40] text-white'
-                : 'border-[#D7D8C3] bg-[#F7F5EE]/90 backdrop-blur-sm text-[#394638] hover:border-[#646D40] hover:bg-white'
-            }`}
+            className="studio-fx-btn studio-fx-btn--compare"
+            data-active={beforeMode}
           >
             <span>{beforeMode ? 'Back to bridal' : 'See the before'}</span>
             <ArrowUpRight className="w-3.5 h-3.5" />

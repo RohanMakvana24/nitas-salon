@@ -1,190 +1,208 @@
-import { SkeletonImage } from './ui/skeleton-image';
-import React, { useState } from 'react';
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import {
-  Shield,
-  ArrowUpRight,
-  PhoneCall,
-  Calendar,
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
+  Calendar,
+  PhoneCall,
 } from 'lucide-react';
+import { SkeletonImage } from './ui/skeleton-image';
 import {
   BUSINESS_INFO,
   SERVICE_ITEMS,
   ServiceCategoryFilter,
   filterServicesByCategory,
 } from '../data/barbershopData';
-import './ServicesSection.css';
 import { SalonServiceIcon } from './SalonServiceIcon';
-import { useTheme } from '../hooks/useActivity';
-import { BlurRevealHeading } from './ui/blur-reveal-heading';
+import './ServicesSection.css';
 
-const CATEGORY_TABS: { id: ServiceCategoryFilter; label: string }[] = [
-  { id: 'all', label: 'All Services (6)' },
-  { id: 'hair', label: 'Hair & Colour' },
-  { id: 'skin', label: 'Skin & Beauty' },
-  { id: 'bridal', label: 'Bridal & Nails' },
+const CATEGORY_TABS: { id: ServiceCategoryFilter; label: string; count: string }[] = [
+  { id: 'all', label: 'All Services', count: '06' },
+  { id: 'hair', label: 'Hair & Colour', count: '02' },
+  { id: 'skin', label: 'Skin & Beauty', count: '02' },
+  { id: 'bridal', label: 'Bridal & Nails', count: '02' },
 ];
 
-const SERVICE_VISUALS: Record<string, { image: string; alt: string; title: string; detail: string; tags: string[]; word: string }> = {
+const SERVICE_VISUALS: Record<
+  string,
+  {
+    image: string;
+    alt: string;
+    kicker: string;
+    title: string;
+    detail: string;
+    highlights: string[];
+  }
+> = {
   'ladies-haircuts-styling': {
     image: '/assets/characters/services/ladies-haircut.png',
     alt: '3D woman showing glossy layered hair and a fresh bouncy blowout',
+    kicker: 'Hair Studio',
     title: 'Haircuts & Blow-Dry',
-    detail: 'Layer, feather and step cuts shaped around your face with a silky salon blow-dry.',
-    tags: ['Layer & feather', 'Blow-dry finish'],
-    word: 'CHIC',
+    detail: 'Layer, feather, and step cuts shaped around your face with a silky salon blow-dry finish.',
+    highlights: ['Layer & feather', 'Bouncy blow-dry'],
   },
   'hair-color-keratin': {
     image: '/assets/characters/services/ladies-color.png',
     alt: '3D woman with caramel balayage highlights and smooth shiny hair',
+    kicker: 'Colour Atelier',
     title: 'Colour, Balayage & Keratin',
-    detail: 'Dimensional balayage, root touch-ups, keratin smoothing and nourishing hair spa.',
-    tags: ['Balayage & colour', 'Keratin spa'],
-    word: 'RADIANT',
+    detail: 'Dimensional balayage, ammonia-free gloss, keratin smoothing, and deep-nourishing hair spa.',
+    highlights: ['Balayage & gloss', 'Keratin smoothing'],
   },
   'facials-skin-rituals': {
     image: '/assets/characters/services/ladies-facial.png',
     alt: '3D woman with glowing skin holding a luxury facial serum dropper',
+    kicker: 'Skin Rituals',
     title: 'Facials & Hydra Glow',
-    detail: 'Clean-ups, hydra-glow facials and gentle de-tan rituals for luminous skin.',
-    tags: ['Hydra facial', 'De-tan glow'],
-    word: 'GLOW',
+    detail: 'Tailored clean-ups, hydra-glow facials, and gentle de-tan rituals for luminous, calm skin.',
+    highlights: ['Hydra facial', 'De-tan radiance'],
   },
   'threading-waxing-care': {
     image: '/assets/characters/services/ladies-threading.png',
     alt: '3D woman with neatly shaped eyebrows holding a sleek salon mirror',
+    kicker: 'Precision Care',
     title: 'Threading & Waxing',
-    detail: 'Precision brow shaping, Rica & chocolate waxing, and soothing post-care hydration.',
-    tags: ['Brow shaping', 'Rica waxing'],
-    word: 'SMOOTH',
+    detail: 'Gentle eyebrow sculpting, Rica & chocolate waxing, and soothing post-care hydration.',
+    highlights: ['Brow sculpting', 'Rica waxing'],
   },
   'bridal-party-makeup': {
     image: '/assets/characters/services/ladies-bridal.png',
     alt: '3D Indian bride-to-be in maroon and gold lehenga with soft glam bridal makeup',
+    kicker: 'Bridal Studio',
     title: 'Bridal & Party Makeup',
-    detail: 'HD & airbrush bridal glam, floral bun styling and traditional saree draping.',
-    tags: ['HD & airbrush', 'Hair & draping'],
-    word: 'BRIDAL',
+    detail: 'HD & airbrush bridal artistry, floral bun styling, and graceful saree & dupatta draping.',
+    highlights: ['HD & airbrush', 'Hair & draping'],
   },
   'manicure-pedicure-nails': {
     image: '/assets/characters/services/ladies-nails.png',
     alt: '3D woman admiring her freshly manicured glossy nails',
+    kicker: 'Nail Lounge',
     title: 'Mani-Pedi & Nail Art',
-    detail: 'Spa manicure & pedicure, gel polish, French tips and custom festive nail art.',
-    tags: ['Spa mani-pedi', 'Gel & nail art'],
-    word: 'GLAM',
+    detail: 'Spa manicure & pedicure, cuticle care, long-wear gel polish, and custom festive nail art.',
+    highlights: ['Spa mani-pedi', 'Gel & nail art'],
   },
 };
 
 export const ServicesSection: React.FC = () => {
-  const theme = useTheme();
-  const isLight = theme === 'light';
   const [selectedCategory, setSelectedCategory] = useState<ServiceCategoryFilter>('all');
   const [activeCard, setActiveCard] = useState(0);
-  const deckRef = React.useRef<HTMLDivElement>(null);
-  const dragX = React.useRef(0);
-  const dragFrame = React.useRef(0);
-  React.useEffect(() => () => cancelAnimationFrame(dragFrame.current), []);
+  const deckRef = useRef<HTMLDivElement>(null);
+  const dragX = useRef(0);
+  const dragFrame = useRef(0);
+  const touchStart = useRef<{ x: number; y: number; axis: 'horizontal' | 'vertical' | null } | null>(
+    null
+  );
+  const didSwipe = useRef(false);
+
+  useEffect(() => () => cancelAnimationFrame(dragFrame.current), []);
+
   const paintDrag = () => {
     dragFrame.current = 0;
-    const deck = deckRef.current; if (!deck) return;
+    const deck = deckRef.current;
+    if (!deck) return;
     const x = dragX.current;
     deck.dataset.dragging = String(x !== 0);
     deck.style.setProperty('--deck-drag', `${x}px`);
-    deck.style.setProperty('--deck-drag-tilt', `${x / 12}deg`);
-    deck.style.setProperty('--deck-drag-z', `${-Math.abs(x) * 0.35}px`);
+    deck.style.setProperty('--deck-drag-tilt', `${x / 14}deg`);
+    deck.style.setProperty('--deck-drag-z', `${-Math.abs(x) * 0.3}px`);
     deck.style.setProperty('--deck-reveal-next', String(x < 0 ? Math.min(1, Math.abs(x) / 72) : 0));
     deck.style.setProperty('--deck-reveal-prev', String(x > 0 ? Math.min(1, Math.abs(x) / 72) : 0));
   };
+
   const resetDrag = () => {
     cancelAnimationFrame(dragFrame.current);
     dragX.current = 0;
     paintDrag();
     touchStart.current = null;
   };
-  const touchStart = React.useRef<{ x: number; y: number; axis: 'horizontal' | 'vertical' | null } | null>(null);
-  const didSwipe = React.useRef(false);
+
   const visibleServices = filterServicesByCategory(SERVICE_ITEMS, selectedCategory);
 
   return (
     <section
       id="services"
       aria-labelledby="services-heading"
-      className="relative bg-[#181F18] py-20 md:py-28 border-b border-[#A3AC96]/20 overflow-hidden"
+      className="atelier-services"
     >
-      {/* Subtle Ambient Radial Glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/2 hidden md:block -translate-x-1/2 w-[900px] h-[380px] rounded-full bg-[#B9A36A]/[0.07] blur-[100px]"
-      />
+      {/* Subtle Ambient Architectural Halo */}
+      <div aria-hidden="true" className="atelier-services__halo" />
 
-      <div className="site-container relative z-10">
-        {/* Section Header + Category Filter Bar */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
-          <div>
-            <div className="inline-flex items-center gap-2.5 mb-3">
-              <span className={`h-[1px] w-7 ${isLight ? 'bg-[#79543C]' : 'bg-[#B9A36A]'}`} />
-              <p className={`font-mono text-xs uppercase tracking-[0.26em] ${isLight ? 'text-[#79543C]' : 'text-[#B9A36A]'}`}>
-                HAIR, SKIN &amp; BRIDAL MENU · RAJKOT, GUJARAT
-              </p>
+      <div className="site-container atelier-services__container">
+        {/* Editorial Section Header + Underlined Category Filter */}
+        <header className="atelier-services__header">
+          <div className="atelier-services__heading-group">
+            <div className="atelier-services__kicker">
+              <span className="atelier-services__kicker-rule" aria-hidden="true" />
+              <span>Nita&rsquo;s Salon Menu</span>
+              <span aria-hidden="true">·</span>
+              <span>Rajkot</span>
             </div>
-            <BlurRevealHeading
-              id="services-heading"
-              className="font-display uppercase text-4xl sm:text-5xl md:text-[3.5rem] text-[#F7F5EE] tracking-[-0.01em] leading-none"
-              segments={[
-                { text: 'OUR' },
-                { text: 'SERVICES', className: isLight ? 'text-[#737B4C]' : 'text-[#B9A36A]' },
-              ]}
-            />
+
+            <h2 id="services-heading" className="atelier-services__title">
+              Our <em>Services</em>
+            </h2>
+
+            <p className="atelier-services__subtitle">
+              Bespoke hair, radiant skincare, and bridal artistry crafted in a calm, women-only studio.
+            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
-            {/* Sleek Category Filter Bar — 2x2 Rounded Grid on Mobile, Pill Bar on sm+ */}
-            <div
-              role="tablist"
-              aria-label="Filter salon services by category"
-              className={`grid grid-cols-2 sm:inline-flex sm:flex-wrap items-center gap-1.5 rounded-2xl sm:rounded-full border p-1.5 w-full sm:w-auto self-start lg:self-auto ${
-                isLight ? 'border-[#A3AC96]/55 bg-[#FFFFFF]' : 'border-[#A3AC96]/25 bg-[#212A21]'
-              }`}
-            >
-              {CATEGORY_TABS.map((tab) => {
-                const isActive = selectedCategory === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    role="tab"
-                    aria-selected={isActive}
-                    type="button"
-                    onClick={() => { setSelectedCategory(tab.id); setActiveCard(0); resetDrag(); }}
-                    className={`px-3 py-2.5 sm:px-4 sm:py-2 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-semibold tracking-[0.03em] sm:tracking-[0.06em] text-center transition-all cursor-pointer focus-ring ${
-                      isActive
-                        ? 'bg-[#737B4C] text-[#FFFFFF] shadow-[0_4px_16px_rgba(57,70,56,0.28)]'
-                        : isLight
-                        ? 'text-[#545A4F] hover:text-[#394638]'
-                        : 'text-[#A3AC96] hover:text-[#F7F5EE]'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+          <nav
+            role="tablist"
+            aria-label="Filter salon services by category"
+            className="atelier-services__tabs"
+          >
+            {CATEGORY_TABS.map((tab) => {
+              const isActive = selectedCategory === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  role="tab"
+                  aria-selected={isActive}
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategory(tab.id);
+                    setActiveCard(0);
+                    resetDrag();
+                  }}
+                  className="atelier-services__tab"
+                  data-active={isActive}
+                >
+                  <span>{tab.label}</span>
+                  <span className="atelier-services__tab-count tabular-nums">{tab.count}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="atelier-services-tab-indicator"
+                      className="atelier-services__tab-rule"
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        </header>
 
-        {/* Character-led service cards, with mobile swipe navigation. */}
+        {/* Redesigned Botanical Atelier Arch Folio Grid (Swipeable Deck on Mobile) */}
         <div
           ref={deckRef}
-          className="service-deck grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7"
+          className="atelier-service-grid"
           data-dragging="false"
           role="region"
-          aria-label="Services — swipe left or right on mobile"
+          aria-label="Salon services — swipe left or right on mobile"
           onTouchStart={(event) => {
             resetDrag();
             didSwipe.current = false;
             if (event.touches.length !== 1 || window.innerWidth >= 768) return;
-            touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY, axis: null };
+            touchStart.current = {
+              x: event.touches[0].clientX,
+              y: event.touches[0].clientY,
+              axis: null,
+            };
           }}
           onTouchMove={(event) => {
             if (!touchStart.current || event.touches.length !== 1) return;
@@ -200,120 +218,216 @@ export const ServicesSection: React.FC = () => {
             }
           }}
           onTouchEnd={() => {
-            // Capture direction before resetting the ref; React may run the updater later.
             const direction = dragX.current < 0 ? 1 : -1;
-            if (Math.abs(dragX.current) > 36) setActiveCard((current) => (current + direction + visibleServices.length) % visibleServices.length);
+            if (Math.abs(dragX.current) > 36) {
+              setActiveCard(
+                (current) => (current + direction + visibleServices.length) % visibleServices.length
+              );
+            }
             resetDrag();
           }}
           onTouchCancel={resetDrag}
           onClickCapture={(event) => {
-            if (didSwipe.current) { event.preventDefault(); event.stopPropagation(); }
+            if (didSwipe.current) {
+              event.preventDefault();
+              event.stopPropagation();
+            }
           }}
         >
           {visibleServices.map((service, index) => {
             const isFeatured = Boolean(service.featuredOrangeCard);
             const visual = SERVICE_VISUALS[service.id];
             const offset = (index - activeCard + visibleServices.length) % visibleServices.length;
-            const position = offset > visibleServices.length / 2 ? offset - visibleServices.length : offset;
+            const position =
+              offset > visibleServices.length / 2 ? offset - visibleServices.length : offset;
+
             return (
-              <div
+              <motion.div
                 key={service.id}
-                className="service-deck-card"
+                layout="position"
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.35,
+                  delay: Math.min(index * 0.04, 0.2),
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className="atelier-service-slot"
                 data-active={position === 0}
                 data-visible={Math.abs(position) <= 1}
                 data-pos={position}
-                style={{
-                  '--deck-position': position,
-                  '--deck-depth': Math.abs(position),
-                  '--deck-tilt': position === 0 ? 'var(--deck-drag-tilt, 0deg)' : '0deg',
-                  '--deck-opacity': position === 0 ? 1 : 0,
-                  zIndex: visibleServices.length - Math.abs(position),
-                } as React.CSSProperties}
+                style={
+                  {
+                    '--deck-position': position,
+                    '--deck-depth': Math.abs(position),
+                    '--deck-tilt': position === 0 ? 'var(--deck-drag-tilt, 0deg)' : '0deg',
+                    '--deck-opacity': position === 0 ? 1 : 0,
+                    zIndex: visibleServices.length - Math.abs(position),
+                  } as React.CSSProperties
+                }
               >
-              <article className="service-character-card" data-featured={isFeatured}>
-                <div className="service-character-card__stage">
-                  <div className="service-character-card__arch" aria-hidden="true"><span>{visual.word}</span></div>
-                  <SkeletonImage
-                    skeletonVariant={service.id === 'bridal-party-makeup' ? 'standing-bride' : 'standing-girl'}
-                    src={visual.image}
-                    alt={visual.alt}
-                    loading={Math.abs(position) <= 1 ? 'eager' : 'lazy'}
-                    decoding="async"
-                    draggable={false}
-                    width="1024"
-                    height="1024"
-                  />
-                  {isFeatured && <span className="service-character-card__signature">THE SIGNATURE LOOK</span>}
-                </div>
-                <div className="service-character-card__body">
-                  <div className="service-character-card__eyebrow">
-                    <span>SERVICE {service.indexLabel}</span>
-                    <span className="flex items-center gap-2">
-                      {service.duration && (
-                        <span className="text-[9px] tracking-normal font-medium text-[var(--service-gold)] border border-[var(--service-line)] px-2 py-0.5 rounded-full bg-[var(--service-panel)]">
-                          {service.duration}
-                        </span>
+                <article className="atelier-service-card" data-featured={isFeatured}>
+                  {/* Top Editorial Index & Quiet Duration Metadata */}
+                  <div className="atelier-service-card__top">
+                    <div className="atelier-service-card__index-wrap">
+                      <span className="atelier-service-card__index tabular-nums">
+                        {service.indexLabel}
+                      </span>
+                      {isFeatured && (
+                        <>
+                          <span className="atelier-service-card__dot" aria-hidden="true">·</span>
+                          <span className="atelier-service-card__signature">Signature</span>
+                        </>
                       )}
-                      <SalonServiceIcon serviceId={service.id} size={15} />
-                    </span>
-                  </div>
-                  <h3>{visual.title}</h3>
-                  <p>{visual.detail}</p>
-                  <div className="service-character-card__tags">{visual.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
-                  <div className="service-character-card__actions"><a href={`${BUSINESS_INFO.bookingUrl}?text=${encodeURIComponent('Hi Joie Salon, I would like to book ' + visual.title + '.')}`} target="_blank" rel="noopener noreferrer">Book this look <ArrowUpRight size={16} /></a><a href={BUSINESS_INFO.phoneHref} aria-label={`Call for ${visual.title} pricing`}>Call for pricing</a></div>
-                </div>
-              </article>
+                    </div>
 
-              </div>
+                    <div className="atelier-service-card__meta">
+                      {service.duration && (
+                        <span className="tabular-nums">{service.duration}</span>
+                      )}
+                      <span className="atelier-service-card__dot" aria-hidden="true">·</span>
+                      <span className="atelier-service-card__icon" aria-hidden="true">
+                        <SalonServiceIcon serviceId={service.id} size={15} />
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Sculpted Double-Arch Botanical Alcove + Character Portrait */}
+                  <div className="atelier-service-card__stage">
+                    <div className="atelier-service-card__arch" aria-hidden="true">
+                      <span className="atelier-service-card__arch-inner" />
+                    </div>
+                    <div className="atelier-service-card__floor" aria-hidden="true" />
+                    <SkeletonImage
+                      skeletonVariant={
+                        service.id === 'bridal-party-makeup' ? 'standing-bride' : 'standing-girl'
+                      }
+                      src={visual.image}
+                      alt={visual.alt}
+                      loading={Math.abs(position) <= 1 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      draggable={false}
+                      width="1024"
+                      height="1024"
+                    />
+                  </div>
+
+                  {/* Editorial Content Body */}
+                  <div className="atelier-service-card__body">
+                    <p className="atelier-service-card__kicker">{visual.kicker}</p>
+                    <h3 className="atelier-service-card__title">{visual.title}</h3>
+                    <p className="atelier-service-card__desc">{visual.detail}</p>
+
+                    <div className="atelier-service-card__highlights">
+                      {visual.highlights.map((item, idx) => (
+                        <React.Fragment key={item}>
+                          {idx > 0 && (
+                            <span className="atelier-service-card__dot" aria-hidden="true">·</span>
+                          )}
+                          <span>{item}</span>
+                        </React.Fragment>
+                      ))}
+                    </div>
+
+                    <div className="atelier-service-card__actions">
+                      <a
+                        href={`${BUSINESS_INFO.bookingUrl}?text=${encodeURIComponent(
+                          `Hi Nita's Salon, I would like to book ${visual.title}.`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="atelier-service-card__cta group"
+                      >
+                        <span>Book this ritual</span>
+                        <span className="atelier-service-card__cta-orb" aria-hidden="true">
+                          <ArrowUpRight size={14} />
+                        </span>
+                      </a>
+
+                      <a
+                        href={BUSINESS_INFO.phoneHref}
+                        aria-label={`Call for ${visual.title} pricing`}
+                        className="atelier-service-card__call"
+                      >
+                        Call for rate
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              </motion.div>
             );
           })}
         </div>
 
-        <div className="mt-7 flex flex-col items-center gap-4 md:hidden">
-          <div className="flex items-center gap-4">
-            <button type="button" aria-label="Previous service" onClick={() => setActiveCard((activeCard - 1 + visibleServices.length) % visibleServices.length)} className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border focus-ring ${isLight ? 'border-[#394638]/30 text-[#394638]' : 'border-[#A3AC96]/35 text-[#F7F5EE]'}`}><ArrowLeft size={18} strokeWidth={1.5} aria-hidden="true" /></button>
-            <div className="flex items-center gap-2" aria-label="Choose a service">
+        {/* Mobile Swipe Controls */}
+        <div className="atelier-services__mobile-nav md:hidden">
+          <div className="atelier-services__mobile-controls">
+            <button
+              type="button"
+              aria-label="Previous service"
+              onClick={() =>
+                setActiveCard((activeCard - 1 + visibleServices.length) % visibleServices.length)
+              }
+              className="atelier-services__nav-btn"
+            >
+              <ArrowLeft size={17} strokeWidth={1.6} aria-hidden="true" />
+            </button>
+
+            <div className="atelier-services__dots" aria-label="Choose a service">
               {visibleServices.map((service, index) => (
-                <button key={service.id} type="button" aria-label={`Show ${service.title}`} aria-pressed={activeCard === index} onClick={() => setActiveCard(index)} className={`h-2 rounded-full transition-all duration-300 focus-ring ${activeCard === index ? (isLight ? 'w-7 bg-[#737B4C]' : 'w-7 bg-[#B9A36A]') : (isLight ? 'w-2 bg-[#A3AC96]' : 'w-2 bg-[#A3AC96]/40')}`} />
+                <button
+                  key={service.id}
+                  type="button"
+                  aria-label={`Show ${service.title}`}
+                  aria-pressed={activeCard === index}
+                  onClick={() => setActiveCard(index)}
+                  className="atelier-services__dot"
+                  data-active={activeCard === index}
+                />
               ))}
             </div>
-            <button type="button" aria-label="Next service" onClick={() => setActiveCard((activeCard + 1) % visibleServices.length)} className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border focus-ring ${isLight ? 'border-[#394638]/30 text-[#394638]' : 'border-[#A3AC96]/35 text-[#F7F5EE]'}`}><ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" /></button>
+
+            <button
+              type="button"
+              aria-label="Next service"
+              onClick={() => setActiveCard((activeCard + 1) % visibleServices.length)}
+              className="atelier-services__nav-btn"
+            >
+              <ArrowRight size={17} strokeWidth={1.6} aria-hidden="true" />
+            </button>
           </div>
-          <p className="text-[10px] uppercase tracking-[0.24em] text-[#A3AC96]" aria-live="polite">Swipe to explore · {activeCard + 1} / {visibleServices.length}</p>
+          <p className="atelier-services__mobile-hint tabular-nums" aria-live="polite">
+            Swipe to explore · {activeCard + 1} / {visibleServices.length}
+          </p>
         </div>
 
-        {/* Bottom Custom Consultation & Direct Booking Strip */}
-        <div className="luxury-card-shadow mt-10 sm:mt-12 rounded-2xl border border-[#A3AC96]/35 bg-[#212A21] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="max-w-2xl">
-            <p className="text-base sm:text-lg font-bold text-[#F7F5EE]">
-              Looking for a custom haircut, bridal makeup trial, or skin ritual in Rajkot?
-            </p>
-            <p className="text-xs sm:text-sm text-[#A3AC96] mt-1 leading-relaxed">
-              Every session at Joie Salon is tailored to your hair texture, skin type, and occasion. Message us on WhatsApp or call our Rajkot ladies salon directly.
+        {/* Refined Editorial Consultation Banner */}
+        <div className="atelier-services__concierge">
+          <div className="atelier-services__concierge-copy">
+            <p className="atelier-services__concierge-eyebrow">Private Consultation</p>
+            <h3 className="atelier-services__concierge-title">
+              Looking for a custom haircut, bridal trial, or skin ritual?
+            </h3>
+            <p className="atelier-services__concierge-desc">
+              Every session at Nita&rsquo;s Salon is tailored to your hair texture, skin tone, and occasion.
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 w-full lg:w-auto">
+          <div className="atelier-services__concierge-actions">
             <a
               href={BUSINESS_INFO.bookingUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl sm:rounded-full bg-[#737B4C] hover:bg-[#394638] text-[#FFFFFF] border border-[#737B4C] font-bold text-xs uppercase tracking-[0.08em] transition-all shadow-[0_8px_24px_rgba(57,70,56,0.28)] focus-ring"
+              className="atelier-services__btn-primary"
             >
-              <Calendar className="w-4 h-4 shrink-0" />
-              <span className="truncate">Booking</span>
-              <ArrowUpRight className="w-4 h-4 shrink-0" />
+              <Calendar className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Book on WhatsApp</span>
+              <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             </a>
-            <a
-              href={BUSINESS_INFO.phoneHref}
-              className={`inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl sm:rounded-full border font-semibold text-xs uppercase tracking-[0.08em] transition-colors focus-ring ${
-                isLight
-                  ? 'border-[#394638]/35 text-[#394638] hover:border-[#394638] hover:bg-[#ECE9DF]'
-                  : 'border-[#A3AC96]/35 text-[#F7F5EE] hover:border-[#B9A36A]'
-              }`}
-            >
-              <PhoneCall className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">{BUSINESS_INFO.phoneDisplay}</span>
+
+            <a href={BUSINESS_INFO.phoneHref} className="atelier-services__btn-secondary">
+              <PhoneCall className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{BUSINESS_INFO.phoneDisplay}</span>
             </a>
           </div>
         </div>
