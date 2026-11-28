@@ -29,7 +29,6 @@ import {
   Redo2,
   X,
 } from 'lucide-react';
-import studioBackdrop from '../assets/images/bridal_atelier_studio_backdrop_1795860657591.jpg';
 import {
   BRIDAL_ADDONS,
   BRIDAL_ATELIER_LOOKS,
@@ -100,9 +99,6 @@ const POSE_LABELS: Record<PoseFraming, string> = {
 const FAMILY_MAKEUP_RATE = 4500;
 
 export function BridalAtelierStudio() {
-  const backdropUrl =
-    typeof studioBackdrop === 'string' ? studioBackdrop : studioBackdrop.src;
-
   // Core studio selection state (deterministic initial values for SSR hydration)
   const [activeTab, setActiveTab] = useState<StudioTab>('looks');
   const [activeSideItem, setActiveSideItem] = useState<string>('looks');
@@ -239,8 +235,17 @@ export function BridalAtelierStudio() {
 
   // Swap center standing bridal look with signature top-to-bottom clip-path wipe + scan beam
   const selectLook = useCallback(
-    (nextIdx: number, options?: { recordHistory?: boolean; nextFilter?: number; nextGlow?: number; silent?: boolean }) => {
-      const clampedIdx = (nextIdx + BRIDAL_ATELIER_LOOKS.length) % BRIDAL_ATELIER_LOOKS.length;
+    (
+      nextIdx: number,
+      options?: {
+        recordHistory?: boolean;
+        nextFilter?: number;
+        nextGlow?: number;
+        silent?: boolean;
+      }
+    ) => {
+      const clampedIdx =
+        (nextIdx + BRIDAL_ATELIER_LOOKS.length) % BRIDAL_ATELIER_LOOKS.length;
       const target = BRIDAL_ATELIER_LOOKS[clampedIdx];
       const shouldRecord = options?.recordHistory ?? true;
 
@@ -340,7 +345,8 @@ export function BridalAtelierStudio() {
 
   const handleCyclePose = useCallback(() => {
     setPose((prev) => {
-      const next = POSE_SEQUENCE[(POSE_SEQUENCE.indexOf(prev) + 1) % POSE_SEQUENCE.length];
+      const next =
+        POSE_SEQUENCE[(POSE_SEQUENCE.indexOf(prev) + 1) % POSE_SEQUENCE.length];
       showToast(`Framing: ${POSE_LABELS[next]} Portrait`);
       return next;
     });
@@ -354,7 +360,9 @@ export function BridalAtelierStudio() {
       const el = sectionRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      const inView = rect.top < window.innerHeight * 0.75 && rect.bottom > window.innerHeight * 0.25;
+      const inView =
+        rect.top < window.innerHeight * 0.75 &&
+        rect.bottom > window.innerHeight * 0.25;
       if (!inView) return;
 
       if (e.key === 'ArrowRight') {
@@ -376,17 +384,20 @@ export function BridalAtelierStudio() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [handleRedo, handleUndo, lookIndex, selectLook]);
 
-  // Pointer parallax on backdrop & bride
-  const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    const el = viewportRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-    el.style.setProperty('--bx', `${(-nx * 14).toFixed(2)}px`);
-    el.style.setProperty('--by', `${(-ny * 9).toFixed(2)}px`);
-    el.style.setProperty('--mx', `${(nx * 6).toFixed(2)}px`);
-  }, []);
+  // Subtle pointer parallax on the architectural stage & bride
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const el = viewportRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      el.style.setProperty('--bx', `${(-nx * 10).toFixed(2)}px`);
+      el.style.setProperty('--by', `${(-ny * 6).toFixed(2)}px`);
+      el.style.setProperty('--mx', `${(nx * 5).toFixed(2)}px`);
+    },
+    []
+  );
 
   const handlePointerLeave = useCallback(() => {
     const el = viewportRef.current;
@@ -425,7 +436,8 @@ export function BridalAtelierStudio() {
 
   const familyTotal = familyMakeupCount * FAMILY_MAKEUP_RATE;
   const estimatedTotal = ritualsTotal + addonsTotal + familyTotal;
-  const bookingBagCount = selectedPieces.length + selectedAddons.length + familyMakeupCount;
+  const bookingBagCount =
+    selectedPieces.length + selectedAddons.length + familyMakeupCount;
 
   const isCurrentFavorite = favorites.includes(activeLook.id);
 
@@ -434,7 +446,11 @@ export function BridalAtelierStudio() {
     (id: string, name?: string) => {
       setFavorites((prev) => {
         const exists = prev.includes(id);
-        showToast(exists ? `Removed ${name ?? 'look'} from favorites` : `Saved ${name ?? 'look'} to favorites`);
+        showToast(
+          exists
+            ? `Removed ${name ?? 'look'} from favorites`
+            : `Saved ${name ?? 'look'} to favorites`
+        );
         return exists ? prev.filter((item) => item !== id) : [...prev, id];
       });
     },
@@ -452,7 +468,9 @@ export function BridalAtelierStudio() {
   // Toggle add-on card
   const toggleAddon = useCallback((addonId: string) => {
     setSelectedAddonIds((prev) =>
-      prev.includes(addonId) ? prev.filter((id) => id !== addonId) : [...prev, addonId]
+      prev.includes(addonId)
+        ? prev.filter((id) => id !== addonId)
+        : [...prev, addonId]
     );
   }, []);
 
@@ -475,7 +493,8 @@ export function BridalAtelierStudio() {
     setActiveTab('looks');
     setActiveSideItem('looks');
 
-    const pool = filteredLooks.length > 1 ? filteredLooks : BRIDAL_ATELIER_LOOKS;
+    const pool =
+      filteredLooks.length > 1 ? filteredLooks : BRIDAL_ATELIER_LOOKS;
     const totalSteps = 10;
     let step = 0;
 
@@ -488,8 +507,13 @@ export function BridalAtelierStudio() {
         const delay = 65 + step * 18;
         rouletteTimerRef.current = window.setTimeout(runStep, delay);
       } else {
-        const finalIdx = (lookIndex + 1 + ((diceSpin / 360) % (BRIDAL_ATELIER_LOOKS.length - 1))) % BRIDAL_ATELIER_LOOKS.length;
-        const nextFilterIdx = (filterIndex + 1 + (step % 3)) % LIGHTING_FILTERS.length;
+        const finalIdx =
+          (lookIndex +
+            1 +
+            ((diceSpin / 360) % (BRIDAL_ATELIER_LOOKS.length - 1))) %
+          BRIDAL_ATELIER_LOOKS.length;
+        const nextFilterIdx =
+          (filterIndex + 1 + (step % 3)) % LIGHTING_FILTERS.length;
         const nextGlow = 64 + ((finalIdx * 7) % 30);
         setRouletteId(null);
         setIsRouletting(false);
@@ -502,7 +526,14 @@ export function BridalAtelierStudio() {
     };
 
     runStep();
-  }, [diceSpin, filterIndex, filteredLooks, isRouletting, lookIndex, selectLook]);
+  }, [
+    diceSpin,
+    filterIndex,
+    filteredLooks,
+    isRouletting,
+    lookIndex,
+    selectLook,
+  ]);
 
   // Filter selection
   const handleSelectFilter = useCallback(
@@ -595,22 +626,28 @@ export function BridalAtelierStudio() {
     [selectLook]
   );
 
-  // Live CSS realism/glow filters for model & backdrop
+  // Live CSS realism/glow filter for the standing bride
   const modelRealismFilter = useMemo(() => {
-    const contrast = (0.94 + (glow / 100) * 0.14 + (eyeDrama / 100) * 0.04).toFixed(3);
-    const saturate = (0.9 + (glow / 100) * 0.16 + (blushTint / 100) * 0.08).toFixed(3);
+    const contrast = (
+      0.94 +
+      (glow / 100) * 0.14 +
+      (eyeDrama / 100) * 0.04
+    ).toFixed(3);
+    const saturate = (
+      0.9 +
+      (glow / 100) * 0.16 +
+      (blushTint / 100) * 0.08
+    ).toFixed(3);
     const brightness = (0.97 + (glow / 100) * 0.07).toFixed(3);
     return `contrast(${contrast}) saturate(${saturate}) brightness(${brightness})`;
   }, [blushTint, eyeDrama, glow]);
 
-  const bgSoftnessFilter = useMemo(() => {
-    const blurPx = ((100 - glow) * 0.025).toFixed(2);
-    return `blur(${blurPx}px)`;
-  }, [glow]);
-
   // Summary 5-axis Radar scores (0–100)
   const radarMetrics = useMemo(() => {
-    const radiance = Math.min(98, Math.round(52 + glow * 0.42 + blushTint * 0.08));
+    const radiance = Math.min(
+      98,
+      Math.round(52 + glow * 0.42 + blushTint * 0.08)
+    );
     const longevity =
       makeupFinish === 'Airbrush Pro'
         ? 97
@@ -619,7 +656,10 @@ export function BridalAtelierStudio() {
           : makeupFinish === 'Soft Glam'
             ? 84
             : 86;
-    const glam = Math.min(98, Math.round(48 + eyeDrama * 0.45 + selectedAddons.length * 4));
+    const glam = Math.min(
+      98,
+      Math.round(48 + eyeDrama * 0.45 + selectedAddons.length * 4)
+    );
     const tradition =
       activeLook.category === 'wedding'
         ? 96
@@ -628,7 +668,11 @@ export function BridalAtelierStudio() {
           : 78;
     const comfort = Math.min(
       96,
-      Math.round(88 - (makeupFinish === 'Airbrush Pro' ? 4 : 0) + (venueMode === 'venue' ? 6 : 2))
+      Math.round(
+        88 -
+          (makeupFinish === 'Airbrush Pro' ? 4 : 0) +
+          (venueMode === 'venue' ? 6 : 2)
+      )
     );
     return [
       { label: 'Radiance', value: radiance },
@@ -637,7 +681,15 @@ export function BridalAtelierStudio() {
       { label: 'Tradition', value: tradition },
       { label: 'Comfort', value: comfort },
     ];
-  }, [activeLook.category, blushTint, eyeDrama, glow, makeupFinish, selectedAddons.length, venueMode]);
+  }, [
+    activeLook.category,
+    blushTint,
+    eyeDrama,
+    glow,
+    makeupFinish,
+    selectedAddons.length,
+    venueMode,
+  ]);
 
   // Full narrative brief for auto-typing in Summary tab
   const fullStoryBrief = useMemo(() => {
@@ -754,84 +806,7 @@ export function BridalAtelierStudio() {
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
       >
-        {/* Full-Bleed Sunlit Architectural Bridal Atelier Backdrop */}
-        <div className="ba-scene" aria-hidden="true">
-          <div className="ba-grade" style={{ filter: activeFilter.gradeFilter }}>
-            <div
-              className="ba-bg"
-              style={{
-                backgroundImage: `url(${backdropUrl})`,
-                filter: bgSoftnessFilter,
-              }}
-            />
-          </div>
-          <div className="ba-tint" style={{ background: activeFilter.tintBg }} />
-          <div className="ba-vignette" />
-        </div>
-
-        {/* Center Full-Body Standing Bridal Model with Top-to-Bottom Scan-Line Wipe */}
-        <div className="ba-stage-model-layer">
-          <div className="ba-model-wrap" data-pose={pose}>
-            <div className="ba-model-shadow" aria-hidden="true" />
-            <div className="ba-model-inner">
-              <div className="ba-breath">
-                <div className="ba-figs">
-                  {layers.map((layer) => (
-                    <div
-                      key={layer.id}
-                      className={layer.isIncoming ? 'ba-fig is-in' : 'ba-fig'}
-                      style={
-                        {
-                          backgroundImage: `url(${layer.image})`,
-                          '--ba-real': modelRealismFilter,
-                        } as React.CSSProperties
-                      }
-                      onAnimationEnd={
-                        layer.isIncoming ? () => handleWipeEnd(layer.id) : undefined
-                      }
-                      role="img"
-                      aria-label={`${activeLook.name} bridal styling preview`}
-                    />
-                  ))}
-                </div>
-
-                {/* Glowing Champagne-White Scan Beam */}
-                {scanKey > 0 && (
-                  <div key={scanKey} className="ba-scan is-go" aria-hidden="true" />
-                )}
-
-                {/* Interactive Service Hotspots (visible in Full framing) */}
-                <div className="ba-hotspots">
-                  {activeLook.hotspots.map((spot) => {
-                    const groupInfo = PIECE_GROUPS.find((g) => g.key === spot.group);
-                    const matchingPiece = activeLook.pieces.find((p) => p.group === spot.group);
-                    return (
-                      <button
-                        key={`${activeLook.id}-${spot.group}`}
-                        type="button"
-                        className="ba-hotspot"
-                        style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
-                        onClick={() => handleHotspotClick(spot.group)}
-                        aria-label={`Inspect ${groupInfo?.label ?? spot.group} detail`}
-                      >
-                        <span className="ba-hotspot-dot" />
-                        <span className="ba-hotspot-tip">
-                          <strong>{groupInfo?.label}</strong>
-                          {matchingPiece ? (
-                            <>
-                              {' · '}
-                              <span>{matchingPiece.name}</span>
-                            </>
-                          ) : null}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <div className="ba-ambient" aria-hidden="true" />
 
         {/* Floating Toast Notification */}
         <AnimatePresence>
@@ -839,9 +814,9 @@ export function BridalAtelierStudio() {
             <motion.div
               key="ba-toast"
               className="ba-toast"
-              initial={{ opacity: 0, y: -12 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
+              exit={{ opacity: 0, y: 10 }}
               transition={{ duration: 0.22 }}
               role="status"
               aria-live="polite"
@@ -852,17 +827,17 @@ export function BridalAtelierStudio() {
           )}
         </AnimatePresence>
 
-        {/* Floating Smoked-Glass Atelier UI Overlay */}
+        {/* Main Responsive Atelier Layout */}
         <div className="ba-ui">
           {/* Top Studio Bar */}
           <header className="ba-topbar">
-            <div className="ba-brand ba-interactive">
+            <div className="ba-brand">
               <span className="ba-brand__word">NITA&apos;S</span>
               <span className="ba-brand__sub">BRIDAL ATELIER</span>
             </div>
 
             <nav
-              className="ba-tabs ba-glass ba-interactive"
+              className="ba-tabs ba-glass"
               role="tablist"
               aria-label="Bridal studio steps"
             >
@@ -888,7 +863,11 @@ export function BridalAtelierStudio() {
                       <motion.span
                         layoutId="ba-top-tab"
                         className="ba-tab-ind"
-                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        transition={{
+                          type: 'spring',
+                          stiffness: 420,
+                          damping: 32,
+                        }}
                       />
                     )}
                     {tab.label}
@@ -897,7 +876,7 @@ export function BridalAtelierStudio() {
               })}
             </nav>
 
-            <div className="ba-top-icons ba-interactive">
+            <div className="ba-top-icons">
               <button
                 type="button"
                 className="ba-icon-btn ba-glass"
@@ -909,8 +888,10 @@ export function BridalAtelierStudio() {
                 aria-label="Open bridal booking bag"
                 title="Wedding Booking Bag"
               >
-                <ShoppingBag size={18} />
-                {bookingBagCount > 0 && <span className="ba-badge">{bookingBagCount}</span>}
+                <ShoppingBag size={17} />
+                {bookingBagCount > 0 && (
+                  <span className="ba-badge">{bookingBagCount}</span>
+                )}
               </button>
 
               <button
@@ -922,11 +903,13 @@ export function BridalAtelierStudio() {
                 title="Favorite Look"
               >
                 <Heart
-                  size={18}
+                  size={17}
                   fill={isCurrentFavorite ? '#B9A36A' : 'none'}
-                  color={isCurrentFavorite ? '#B9A36A' : '#F7F5EE'}
+                  color={isCurrentFavorite ? '#B9A36A' : 'currentColor'}
                 />
-                {favorites.length > 0 && <span className="ba-badge">{favorites.length}</span>}
+                {favorites.length > 0 && (
+                  <span className="ba-badge">{favorites.length}</span>
+                )}
               </button>
 
               <button
@@ -937,8 +920,10 @@ export function BridalAtelierStudio() {
                 aria-label="Toggle saved bridal lookbook"
                 title="Saved Lookbook"
               >
-                <Bookmark size={18} />
-                {savedLooks.length > 0 && <span className="ba-badge">{savedLooks.length}</span>}
+                <Bookmark size={17} />
+                {savedLooks.length > 0 && (
+                  <span className="ba-badge">{savedLooks.length}</span>
+                )}
               </button>
             </div>
           </header>
@@ -947,7 +932,7 @@ export function BridalAtelierStudio() {
           <div className="ba-middle">
             {/* Left Column: Bride Profile + Vertical Craft Sidebar + Surprise Roulette */}
             <div className="ba-left-col">
-              <div className="ba-profile ba-glass ba-interactive">
+              <div className="ba-profile ba-glass">
                 <div
                   className="ba-avatar"
                   style={{
@@ -972,14 +957,18 @@ export function BridalAtelierStudio() {
                         autoFocus
                       />
                     ) : (
-                      <span className="ba-profile__name">{brideName || 'Bridal Guest'}</span>
+                      <span className="ba-profile__name">
+                        {brideName || 'Bridal Guest'}
+                      </span>
                     )}
 
                     <button
                       type="button"
                       className="ba-mini-btn"
                       onClick={() => setEditingName((e) => !e)}
-                      aria-label={editingName ? 'Save bride name' : 'Edit bride name'}
+                      aria-label={
+                        editingName ? 'Save bride name' : 'Edit bride name'
+                      }
                       title={editingName ? 'Save Name' : 'Edit Bride Name'}
                     >
                       {editingName ? <Check size={14} /> : <Pencil size={13} />}
@@ -1002,13 +991,17 @@ export function BridalAtelierStudio() {
                     <span className="ba-profile__meta-sep">•</span>
                     <span>{activeLook.subtitle}</span>
                     <span className="ba-profile__meta-sep">•</span>
-                    <span>{formatINR(estimatedTotal)}</span>
+                    <strong>{formatINR(estimatedTotal)}</strong>
                   </div>
                 </div>
               </div>
 
               <div className="ba-side-wrap">
-                <div className="ba-side-menu ba-glass ba-interactive" role="navigation" aria-label="Bridal craft controls">
+                <div
+                  className="ba-side-menu ba-glass"
+                  role="navigation"
+                  aria-label="Bridal craft controls"
+                >
                   {[
                     { id: 'looks', label: 'Bridal Looks', icon: Crown },
                     { id: 'makeup', label: 'Makeup', icon: Sparkles },
@@ -1032,10 +1025,14 @@ export function BridalAtelierStudio() {
                           <motion.span
                             layoutId="ba-side-ind"
                             className="ba-side-ind"
-                            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                            transition={{
+                              type: 'spring',
+                              stiffness: 420,
+                              damping: 32,
+                            }}
                           />
                         )}
-                        <Icon size={16} />
+                        <Icon size={15} />
                         <span>{item.label}</span>
                       </button>
                     );
@@ -1044,15 +1041,16 @@ export function BridalAtelierStudio() {
 
                 <button
                   type="button"
-                  className="ba-rand-btn ba-glass ba-interactive"
+                  className="ba-rand-btn ba-glass"
                   onClick={handleSurpriseEdit}
                   disabled={isRouletting}
                 >
                   <Dices
-                    size={17}
+                    size={16}
                     style={{
                       transform: `rotate(${diceSpin}deg)`,
-                      transition: 'transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)',
+                      transition:
+                        'transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)',
                     }}
                   />
                   <span>{isRouletting ? 'Styling...' : 'Surprise Edit'}</span>
@@ -1060,11 +1058,110 @@ export function BridalAtelierStudio() {
               </div>
             </div>
 
-            {/* Center Spacer Keeps Full-Body Standing Bride Unobstructed */}
-            <div aria-hidden="true" />
+            {/* Center Architectural Botanical Arch Stage + Full-Body Standing Bride */}
+            <div className="ba-stage-cell">
+              <div className="ba-stage-arch">
+                <div
+                  className="ba-stage-grade"
+                  style={{ filter: activeFilter.gradeFilter }}
+                  aria-hidden="true"
+                />
+                <div
+                  className="ba-stage-tint"
+                  style={{ background: activeFilter.tintBg }}
+                  aria-hidden="true"
+                />
 
-            {/* Right Floating Atelier Panel */}
-            <aside className="ba-panel ba-glass ba-interactive" aria-label="Bridal customization panel">
+                <div className="ba-stage-caption">
+                  <span className="ba-stage-caption__dot" aria-hidden="true" />
+                  <span>
+                    {activeLook.name} · {activeFilter.label}
+                  </span>
+                </div>
+
+                <div className="ba-model-wrap" data-pose={pose}>
+                  <div className="ba-model-shadow" aria-hidden="true" />
+                  <div className="ba-model-inner">
+                    <div className="ba-breath">
+                      <div
+                        className="ba-figs"
+                        style={{ filter: activeFilter.gradeFilter }}
+                      >
+                        {layers.map((layer) => (
+                          <div
+                            key={layer.id}
+                            className={
+                              layer.isIncoming ? 'ba-fig is-in' : 'ba-fig'
+                            }
+                            style={
+                              {
+                                backgroundImage: `url(${layer.image})`,
+                                '--ba-real': modelRealismFilter,
+                              } as React.CSSProperties
+                            }
+                            onAnimationEnd={
+                              layer.isIncoming
+                                ? () => handleWipeEnd(layer.id)
+                                : undefined
+                            }
+                            role="img"
+                            aria-label={`${activeLook.name} bridal styling preview`}
+                          />
+                        ))}
+                      </div>
+
+                      {/* Signature Glowing Champagne-Brass Scan Beam */}
+                      {scanKey > 0 && (
+                        <div
+                          key={scanKey}
+                          className="ba-scan is-go"
+                          aria-hidden="true"
+                        />
+                      )}
+
+                      {/* Interactive Service Hotspots (visible in Full framing) */}
+                      <div className="ba-hotspots">
+                        {activeLook.hotspots.map((spot) => {
+                          const groupInfo = PIECE_GROUPS.find(
+                            (g) => g.key === spot.group
+                          );
+                          const matchingPiece = activeLook.pieces.find(
+                            (p) => p.group === spot.group
+                          );
+                          return (
+                            <button
+                              key={`${activeLook.id}-${spot.group}`}
+                              type="button"
+                              className="ba-hotspot"
+                              style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
+                              onClick={() => handleHotspotClick(spot.group)}
+                              aria-label={`Inspect ${groupInfo?.label ?? spot.group} detail`}
+                            >
+                              <span className="ba-hotspot-dot" />
+                              <span className="ba-hotspot-tip">
+                                <strong>{groupInfo?.label}</strong>
+                                {matchingPiece ? (
+                                  <>
+                                    {' · '}
+                                    <span>{matchingPiece.name}</span>
+                                  </>
+                                ) : null}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Atelier Customization & Direct Booking Panel */}
+            <aside
+              className="ba-panel ba-glass"
+              aria-label="Bridal customization panel"
+            >
               <AnimatePresence mode="wait">
                 {/* 1. LOOKS TAB */}
                 {activeTab === 'looks' && (
@@ -1074,7 +1171,11 @@ export function BridalAtelierStudio() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.22 }}
-                    style={{ display: 'flex', flexDirection: 'column', height: '100%' }}
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      height: '100%',
+                    }}
                   >
                     <div className="ba-panel__head">
                       <h2 className="ba-panel__title">BRIDAL LOOKS</h2>
@@ -1099,7 +1200,9 @@ export function BridalAtelierStudio() {
 
                     <div className="ba-look-grid">
                       {filteredLooks.map((look) => {
-                        const globalIdx = BRIDAL_ATELIER_LOOKS.findIndex((l) => l.id === look.id);
+                        const globalIdx = BRIDAL_ATELIER_LOOKS.findIndex(
+                          (l) => l.id === look.id
+                        );
                         const isSelected = globalIdx === lookIndex;
                         const isFav = favorites.includes(look.id);
                         return (
@@ -1110,7 +1213,9 @@ export function BridalAtelierStudio() {
                             data-active={isSelected}
                             data-roulette={rouletteId === look.id}
                             onClick={() => selectLook(globalIdx)}
-                            onDoubleClick={() => toggleFavorite(look.id, look.name)}
+                            onDoubleClick={() =>
+                              toggleFavorite(look.id, look.name)
+                            }
                             title={`${look.name} (${formatINR(look.basePrice)}) — double-click to favorite`}
                           >
                             <div
@@ -1118,11 +1223,16 @@ export function BridalAtelierStudio() {
                               style={{ backgroundImage: `url(${look.image})` }}
                             />
                             {isFav && (
-                              <span className="ba-look-card__fav" aria-label="Favorited">
+                              <span
+                                className="ba-look-card__fav"
+                                aria-label="Favorited"
+                              >
                                 <Heart size={11} fill="#B9A36A" />
                               </span>
                             )}
-                            <span className="ba-look-card__tag">{look.name}</span>
+                            <span className="ba-look-card__tag">
+                              {look.name}
+                            </span>
                           </button>
                         );
                       })}
@@ -1131,10 +1241,14 @@ export function BridalAtelierStudio() {
                     {/* 4-Group Service Breakdown Accordion */}
                     <div className="ba-accordion">
                       {PIECE_GROUPS.map((group) => {
-                        const items = activeLook.pieces.filter((p) => p.group === group.key);
+                        const items = activeLook.pieces.filter(
+                          (p) => p.group === group.key
+                        );
                         if (items.length === 0) return null;
                         const isOpen = openGroups[group.key];
-                        const includedCount = items.filter((p) => !excludedPieceIds[p.id]).length;
+                        const includedCount = items.filter(
+                          (p) => !excludedPieceIds[p.id]
+                        ).length;
 
                         return (
                           <div key={group.key} className="ba-acc-row">
@@ -1155,18 +1269,30 @@ export function BridalAtelierStudio() {
                                   ({includedCount}/{items.length})
                                 </span>
                               </span>
-                              {isOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                              {isOpen ? (
+                                <ChevronUp size={15} />
+                              ) : (
+                                <ChevronDown size={15} />
+                              )}
                             </button>
 
                             {isOpen && (
                               <div className="ba-acc-body">
                                 {items.map((piece) => {
-                                  const isIncluded = !excludedPieceIds[piece.id];
+                                  const isIncluded =
+                                    !excludedPieceIds[piece.id];
                                   return (
-                                    <div key={piece.id} className="ba-piece-line">
+                                    <div
+                                      key={piece.id}
+                                      className="ba-piece-line"
+                                    >
                                       <div className="ba-piece-copy">
-                                        <div className="ba-piece-name">{piece.name}</div>
-                                        <div className="ba-piece-detail">{piece.detail}</div>
+                                        <div className="ba-piece-name">
+                                          {piece.name}
+                                        </div>
+                                        <div className="ba-piece-detail">
+                                          {piece.detail}
+                                        </div>
                                       </div>
                                       <span className="ba-piece-price">
                                         {formatINR(piece.price)}
@@ -1182,7 +1308,11 @@ export function BridalAtelierStudio() {
                                             : `Add ${piece.name} to booking`
                                         }
                                       >
-                                        {isIncluded ? <Check size={13} /> : <Plus size={13} />}
+                                        {isIncluded ? (
+                                          <Check size={13} />
+                                        ) : (
+                                          <Plus size={13} />
+                                        )}
                                       </button>
                                     </div>
                                   );
@@ -1208,7 +1338,9 @@ export function BridalAtelierStudio() {
                   >
                     <div className="ba-panel__head" style={{ marginBottom: 4 }}>
                       <h2 className="ba-panel__title">GLAM &amp; DRAPING</h2>
-                      <span className="ba-panel__note">{activeLook.subtitle}</span>
+                      <span className="ba-panel__note">
+                        {activeLook.subtitle}
+                      </span>
                     </div>
 
                     <div>
@@ -1321,7 +1453,7 @@ export function BridalAtelierStudio() {
                         onTouchEnd={triggerRescan}
                         className="ba-slider"
                         style={{
-                          background: `linear-gradient(90deg, #B9A36A ${eyeDrama}%, rgba(247,245,238,0.22) ${eyeDrama}%)`,
+                          background: `linear-gradient(90deg, #737B4C ${eyeDrama}%, var(--ba-track) ${eyeDrama}%)`,
                         }}
                         aria-label="Eye drama intensity"
                       />
@@ -1342,7 +1474,7 @@ export function BridalAtelierStudio() {
                         onTouchEnd={triggerRescan}
                         className="ba-slider"
                         style={{
-                          background: `linear-gradient(90deg, #B9A36A ${blushTint}%, rgba(247,245,238,0.22) ${blushTint}%)`,
+                          background: `linear-gradient(90deg, #737B4C ${blushTint}%, var(--ba-track) ${blushTint}%)`,
                         }}
                         aria-label="Blush and highlight tint"
                       />
@@ -1362,7 +1494,9 @@ export function BridalAtelierStudio() {
                   >
                     <div className="ba-panel__head" style={{ marginBottom: 4 }}>
                       <h2 className="ba-panel__title">BRIDAL ADD-ONS</h2>
-                      <span className="ba-panel__note">{selectedAddons.length} selected</span>
+                      <span className="ba-panel__note">
+                        {selectedAddons.length} selected
+                      </span>
                     </div>
 
                     {BRIDAL_ADDONS.map((addon) => {
@@ -1379,10 +1513,26 @@ export function BridalAtelierStudio() {
                             <div className="ba-piece-name">{addon.name}</div>
                             <div className="ba-piece-detail">{addon.note}</div>
                           </div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                            <span className="ba-piece-price">{formatINR(addon.price)}</span>
-                            <span className="ba-add-btn" data-added={isAdded} aria-hidden="true">
-                              {isAdded ? <Check size={13} /> : <Plus size={13} />}
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 10,
+                            }}
+                          >
+                            <span className="ba-piece-price">
+                              {formatINR(addon.price)}
+                            </span>
+                            <span
+                              className="ba-add-btn"
+                              data-added={isAdded}
+                              aria-hidden="true"
+                            >
+                              {isAdded ? (
+                                <Check size={13} />
+                              ) : (
+                                <Plus size={13} />
+                              )}
                             </span>
                           </div>
                         </button>
@@ -1391,16 +1541,21 @@ export function BridalAtelierStudio() {
 
                     <div className="ba-stepper">
                       <div>
-                        <div className="ba-piece-name">Family &amp; Bridesmaid Glam</div>
+                        <div className="ba-piece-name">
+                          Family &amp; Bridesmaid Glam
+                        </div>
                         <div className="ba-piece-detail">
-                          {formatINR(FAMILY_MAKEUP_RATE)} per guest (HD makeup + hair)
+                          {formatINR(FAMILY_MAKEUP_RATE)} per guest (HD makeup +
+                          hair)
                         </div>
                       </div>
                       <div className="ba-stepper__btns">
                         <button
                           type="button"
                           className="ba-stepper__btn"
-                          onClick={() => setFamilyMakeupCount((c) => Math.max(0, c - 1))}
+                          onClick={() =>
+                            setFamilyMakeupCount((c) => Math.max(0, c - 1))
+                          }
                           aria-label="Decrease family makeup count"
                         >
                           <Minus size={14} />
@@ -1418,7 +1573,9 @@ export function BridalAtelierStudio() {
                         <button
                           type="button"
                           className="ba-stepper__btn"
-                          onClick={() => setFamilyMakeupCount((c) => Math.min(12, c + 1))}
+                          onClick={() =>
+                            setFamilyMakeupCount((c) => Math.min(12, c + 1))
+                          }
                           aria-label="Increase family makeup count"
                         >
                           <Plus size={14} />
@@ -1435,7 +1592,9 @@ export function BridalAtelierStudio() {
                       }}
                     >
                       <CalendarCheck size={16} />
-                      <span>Review &amp; Book · {formatINR(estimatedTotal)}</span>
+                      <span>
+                        Review &amp; Book · {formatINR(estimatedTotal)}
+                      </span>
                     </button>
                   </motion.div>
                 )}
@@ -1452,20 +1611,13 @@ export function BridalAtelierStudio() {
                   >
                     <div className="ba-panel__head" style={{ marginBottom: 4 }}>
                       <h2 className="ba-panel__title">BRIDAL DOSSIER</h2>
-                      <span className="ba-panel__note">{activeLook.occasion}</span>
+                      <span className="ba-panel__note">
+                        {activeLook.occasion}
+                      </span>
                     </div>
 
                     {/* 5-Axis Bridal Profile Radar Chart */}
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'center',
-                        padding: '6px 0 2px',
-                        borderRadius: 14,
-                        border: '1px solid rgba(247, 245, 238, 0.16)',
-                        background: 'rgba(20, 27, 20, 0.36)',
-                      }}
-                    >
+                    <div className="ba-radar-box">
                       <svg
                         viewBox="0 0 220 192"
                         width="220"
@@ -1476,7 +1628,9 @@ export function BridalAtelierStudio() {
                         {[0.35, 0.68, 1].map((scale) => {
                           const pts = radarMetrics
                             .map((_, i) => {
-                              const a = -Math.PI / 2 + (i * 2 * Math.PI) / radarMetrics.length;
+                              const a =
+                                -Math.PI / 2 +
+                                (i * 2 * Math.PI) / radarMetrics.length;
                               const r = 64 * scale;
                               return `${(110 + Math.cos(a) * r).toFixed(1)},${(96 + Math.sin(a) * r).toFixed(1)}`;
                             })
@@ -1486,14 +1640,17 @@ export function BridalAtelierStudio() {
                               key={scale}
                               points={pts}
                               fill="none"
-                              stroke="rgba(247,245,238,0.16)"
+                              stroke="currentColor"
+                              strokeOpacity="0.18"
                               strokeWidth="1"
                             />
                           );
                         })}
 
                         {radarMetrics.map((m, i) => {
-                          const a = -Math.PI / 2 + (i * 2 * Math.PI) / radarMetrics.length;
+                          const a =
+                            -Math.PI / 2 +
+                            (i * 2 * Math.PI) / radarMetrics.length;
                           const x2 = 110 + Math.cos(a) * 64;
                           const y2 = 96 + Math.sin(a) * 64;
                           const lx = 110 + Math.cos(a) * 82;
@@ -1505,7 +1662,8 @@ export function BridalAtelierStudio() {
                                 y1="96"
                                 x2={x2}
                                 y2={y2}
-                                stroke="rgba(247,245,238,0.16)"
+                                stroke="currentColor"
+                                strokeOpacity="0.18"
                                 strokeWidth="1"
                               />
                               <text
@@ -1513,7 +1671,7 @@ export function BridalAtelierStudio() {
                                 y={ly}
                                 textAnchor="middle"
                                 dominantBaseline="middle"
-                                fill="#F7F5EE"
+                                fill="currentColor"
                                 fontSize="9.5"
                                 fontWeight="600"
                               >
@@ -1525,8 +1683,8 @@ export function BridalAtelierStudio() {
 
                         <polygon
                           points={radarPolygon}
-                          fill="rgba(185, 163, 106, 0.34)"
-                          stroke="#B9A36A"
+                          fill="rgba(115, 123, 76, 0.28)"
+                          stroke="#737B4C"
                           strokeWidth="2"
                         />
                       </svg>
@@ -1575,7 +1733,9 @@ export function BridalAtelierStudio() {
                   >
                     <div className="ba-panel__head" style={{ marginBottom: 4 }}>
                       <h2 className="ba-panel__title">BOOK WEDDING LOOK</h2>
-                      <span className="ba-panel__note">{activeLook.duration}</span>
+                      <span className="ba-panel__note">
+                        {activeLook.duration}
+                      </span>
                     </div>
 
                     <div>
@@ -1591,7 +1751,7 @@ export function BridalAtelierStudio() {
                       />
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                    <div className="ba-book-row-2">
                       <div>
                         <div className="ba-field-label">
                           <span>Wedding Date</span>
@@ -1612,7 +1772,11 @@ export function BridalAtelierStudio() {
                           <button
                             type="button"
                             className="ba-opt-btn"
-                            style={{ flex: 1, padding: '8px 6px', fontSize: 11 }}
+                            style={{
+                              flex: 1,
+                              padding: '8px 6px',
+                              fontSize: 11,
+                            }}
                             data-active={venueMode === 'salon'}
                             onClick={() => setVenueMode('salon')}
                           >
@@ -1621,7 +1785,11 @@ export function BridalAtelierStudio() {
                           <button
                             type="button"
                             className="ba-opt-btn"
-                            style={{ flex: 1, padding: '8px 6px', fontSize: 11 }}
+                            style={{
+                              flex: 1,
+                              padding: '8px 6px',
+                              fontSize: 11,
+                            }}
                             data-active={venueMode === 'venue'}
                             onClick={() => setVenueMode('venue')}
                           >
@@ -1666,13 +1834,17 @@ export function BridalAtelierStudio() {
                       )}
                       {familyMakeupCount > 0 && (
                         <div className="ba-book-summary__row">
-                          <span>Family / Bridesmaid ({familyMakeupCount})</span>
+                          <span>
+                            Family / Bridesmaid ({familyMakeupCount})
+                          </span>
                           <strong>{formatINR(familyTotal)}</strong>
                         </div>
                       )}
                       <div className="ba-book-summary__total">
                         <span>Estimated Package</span>
-                        <span style={{ color: '#B9A36A' }}>{formatINR(estimatedTotal)}</span>
+                        <span className="ba-book-summary__amount">
+                          {formatINR(estimatedTotal)}
+                        </span>
                       </div>
                     </div>
 
@@ -1686,15 +1858,9 @@ export function BridalAtelierStudio() {
                       <span>Confirm Bridal Booking on WhatsApp</span>
                     </a>
 
-                    <p
-                      style={{
-                        margin: 0,
-                        fontSize: 11,
-                        textAlign: 'center',
-                        color: 'rgba(247, 245, 238, 0.65)',
-                      }}
-                    >
-                      Sends your exact curated bridal look &amp; estimate directly to Nita&apos;s Salon Rajkot.
+                    <p className="ba-book-footnote">
+                      Sends your exact curated bridal look &amp; estimate
+                      directly to Nita&apos;s Salon Rajkot.
                     </p>
                   </motion.div>
                 )}
@@ -1702,17 +1868,17 @@ export function BridalAtelierStudio() {
             </aside>
           </div>
 
-          {/* Bottom Floating Studio Control Deck */}
+          {/* Bottom Studio Control Deck */}
           <div className="ba-bottom-stack">
             {/* Floating Saved Lookbook Drawer */}
             <AnimatePresence>
               {libraryOpen && (
                 <motion.div
                   key="ba-library-drawer"
-                  className="ba-library-drawer ba-glass ba-interactive"
-                  initial={{ opacity: 0, y: 16 }}
+                  className="ba-library-drawer ba-glass"
+                  initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 12 }}
+                  exit={{ opacity: 0, y: 10 }}
                   transition={{ duration: 0.22 }}
                 >
                   <div
@@ -1740,10 +1906,11 @@ export function BridalAtelierStudio() {
                       style={{
                         margin: '10px 0 2px',
                         fontSize: 12,
-                        color: 'rgba(247, 245, 238, 0.7)',
+                        color: 'var(--ba-ink-2)',
                       }}
                     >
-                      Tap &ldquo;Save &amp; Book Look&rdquo; to bookmark your bridal edits here for side-by-side recall.
+                      Tap &ldquo;Save &amp; Book Look&rdquo; to bookmark your
+                      bridal edits here for side-by-side recall.
                     </p>
                   ) : (
                     <div className="ba-library-row">
@@ -1759,7 +1926,10 @@ export function BridalAtelierStudio() {
                             className="ba-saved-card__img"
                             style={{ backgroundImage: `url(${snap.image})` }}
                           />
-                          <span className="ba-look-card__tag" style={{ fontSize: 9, padding: '3px 4px' }}>
+                          <span
+                            className="ba-look-card__tag"
+                            style={{ fontSize: 9, padding: '3px 4px' }}
+                          >
                             {snap.lookName}
                           </span>
                         </button>
@@ -1771,14 +1941,14 @@ export function BridalAtelierStudio() {
             </AnimatePresence>
 
             {/* Center Control Bar: Undo / Redo / Pose / Reset */}
-            <div className="ba-ctrl-bar ba-glass ba-interactive">
+            <div className="ba-ctrl-bar ba-glass">
               <button
                 type="button"
                 className="ba-ctrl-btn"
                 onClick={handleUndo}
                 disabled={!canUndo}
               >
-                <Undo2 size={15} />
+                <Undo2 size={14} />
                 <span>Undo</span>
               </button>
 
@@ -1788,7 +1958,7 @@ export function BridalAtelierStudio() {
                 onClick={handleRedo}
                 disabled={!canRedo}
               >
-                <Redo2 size={15} />
+                <Redo2 size={14} />
                 <span>Redo</span>
               </button>
 
@@ -1797,12 +1967,16 @@ export function BridalAtelierStudio() {
                 className="ba-ctrl-btn ba-ctrl-btn--pose"
                 onClick={handleCyclePose}
               >
-                <Focus size={15} />
+                <Focus size={14} />
                 <span>Pose: {POSE_LABELS[pose]}</span>
               </button>
 
-              <button type="button" className="ba-ctrl-btn" onClick={handleReset}>
-                <RotateCcw size={15} />
+              <button
+                type="button"
+                className="ba-ctrl-btn"
+                onClick={handleReset}
+              >
+                <RotateCcw size={14} />
                 <span>Reset</span>
               </button>
             </div>
@@ -1810,10 +1984,15 @@ export function BridalAtelierStudio() {
             {/* Bottom 3-Column Dock: Glow Realism | Lighting Filter Strip | Save & Book */}
             <div className="ba-bottom-row">
               {/* Bridal Radiance / Realism Slider */}
-              <div className="ba-glow-panel ba-glass ba-interactive">
+              <div className="ba-glow-panel ba-glass">
                 <div className="ba-field-label" style={{ marginBottom: 0 }}>
                   <span>BRIDAL RADIANCE</span>
-                  <span style={{ color: '#B9A36A', fontVariantNumeric: 'tabular-nums' }}>
+                  <span
+                    style={{
+                      color: 'var(--ba-brass-text)',
+                      fontVariantNumeric: 'tabular-nums',
+                    }}
+                  >
                     {glow}%
                   </span>
                 </div>
@@ -1831,7 +2010,7 @@ export function BridalAtelierStudio() {
                   }
                   className="ba-slider"
                   style={{
-                    background: `linear-gradient(90deg, #B9A36A ${glow}%, rgba(247,245,238,0.22) ${glow}%)`,
+                    background: `linear-gradient(90deg, #737B4C ${glow}%, var(--ba-track) ${glow}%)`,
                   }}
                   aria-label="Bridal radiance and skin clarity level"
                 />
@@ -1842,7 +2021,7 @@ export function BridalAtelierStudio() {
               </div>
 
               {/* Wedding Lighting Filter Strip with Face-Crop Previews */}
-              <div className="ba-filter-panel ba-glass ba-interactive">
+              <div className="ba-filter-panel ba-glass">
                 <div className="ba-filter-select-wrap">
                   <button
                     type="button"
@@ -1851,7 +2030,11 @@ export function BridalAtelierStudio() {
                     onClick={() => setFilterMenuOpen((o) => !o)}
                   >
                     <span>{activeFilter.label}</span>
-                    {filterMenuOpen ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
+                    {filterMenuOpen ? (
+                      <ChevronDown size={14} />
+                    ) : (
+                      <ChevronUp size={14} />
+                    )}
                   </button>
 
                   {filterMenuOpen && (
@@ -1902,7 +2085,9 @@ export function BridalAtelierStudio() {
                     type="button"
                     className="ba-mini-btn"
                     onClick={() =>
-                      handleSelectFilter((filterIndex + 1) % LIGHTING_FILTERS.length)
+                      handleSelectFilter(
+                        (filterIndex + 1) % LIGHTING_FILTERS.length
+                      )
                     }
                     aria-label="Next lighting mood"
                     title="Next Lighting Mood"
@@ -1912,15 +2097,15 @@ export function BridalAtelierStudio() {
                 </div>
               </div>
 
-              {/* Glowing Save & Book CTA */}
-              <div className="ba-save-panel ba-glass ba-interactive">
+              {/* Primary Save & Book CTA */}
+              <div className="ba-save-panel ba-glass">
                 <button
                   type="button"
                   className="ba-save-btn"
                   data-shine={saveShine}
                   onClick={handleSaveAndBook}
                 >
-                  <Sparkles size={16} />
+                  <Sparkles size={15} />
                   <span>SAVE &amp; BOOK LOOK</span>
                 </button>
               </div>
