@@ -11,6 +11,7 @@ import {
   MoveHorizontal,
   Shuffle,
   Sparkles,
+  Sun,
   Wand2,
   Wind,
   X,
@@ -34,10 +35,10 @@ interface HeroSectionProps {
   revealToken?: number;
 }
 
-const LIGHTING_OPTIONS: Array<{ id: LightingMood; label: string }> = [
-  { id: 'studio', label: 'Studio' },
-  { id: 'golden', label: 'Golden Hour' },
-  { id: 'candle', label: 'Candlelight' },
+const LIGHTING_OPTIONS: Array<{ id: LightingMood; label: string; short: string }> = [
+  { id: 'studio', label: 'Studio', short: 'Studio' },
+  { id: 'golden', label: 'Golden Hour', short: 'Golden' },
+  { id: 'candle', label: 'Candlelight', short: 'Candle' },
 ];
 
 const SHORT_DRAPE_LABELS: Record<BridalOutfitId, string> = {
@@ -167,10 +168,12 @@ export function HeroSection({ onOpenContact, revealToken = 0 }: HeroSectionProps
     <section
       id="top"
       data-lighting={lighting}
-      aria-label="Interactive bridal styling studio"
-      className="bridal-studio relative min-h-screen lg:h-screen flex flex-col justify-between transition-colors duration-700 overflow-hidden"
-      style={{ overflowX: 'clip' }}
+      aria-label="Nita's Salon Interactive Bridal Studio"
+      className="bridal-studio relative flex flex-col justify-between transition-colors duration-700"
     >
+      {/* Pure Seamless Atmospheric Light behind Centered Bride (Zero Background Lines) */}
+      <div className="hero-center-glow" aria-hidden="true" />
+
       {/* Subtle Studio Camera Flash Overlay on Snap Look */}
       <AnimatePresence>
         {cameraFlash && (
@@ -185,201 +188,195 @@ export function HeroSection({ onOpenContact, revealToken = 0 }: HeroSectionProps
         )}
       </AnimatePresence>
 
-      {/* Concentric Botanical Arch centered behind the Bride */}
-      <div
-        aria-hidden="true"
-        className="bridal-arch pointer-events-none select-none absolute left-1/2 -translate-x-1/2 bottom-0 w-[min(92vw,680px)] h-[93%] rounded-t-full transition-all duration-700"
-      >
-        <div className="bridal-arch__inner absolute inset-3.5 sm:inset-5 bottom-0 rounded-t-full" />
-      </div>
-
-      {/* Main 3-Zone Editorial Hero Grid */}
-      <div className="studio-grid relative z-20 flex-1 w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-8 lg:pt-0 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-8 lg:gap-6 lg:pointer-events-none">
-        {/* LEFT SIDE: Unboxed Haute-Couture Editorial Masthead */}
-        <div className="studio-intro flex flex-col items-start lg:self-center lg:-mt-8 max-w-[375px] pointer-events-auto">
-          <FadeIn delay={0} y={14}>
-            <div className="studio-kicker flex items-center gap-3 mb-5">
-              <span className="studio-kicker__rule" aria-hidden="true" />
-              <span className="studio-kicker__text">Nita&rsquo;s Salon</span>
-              <span className="studio-kicker__sep" aria-hidden="true">·</span>
-              <span className="studio-kicker__text">Rajkot</span>
+      {/* Main 3-Column Centered-Bride Composition */}
+      <div className="hero-grid">
+        {/* LEFT SIDE: Clean Editorial Luxury Typography & Actions */}
+        <div className="hero-left">
+          <FadeIn delay={0} y={12}>
+            <div className="hero-badge">
+              <span className="hero-badge__dot" aria-hidden="true" />
+              <span>Nita&rsquo;s Salon · Rajkot</span>
             </div>
           </FadeIn>
 
-          <FadeIn delay={0.1} y={24}>
-            <h1 className="studio-headline font-serif-editorial">
-              <span className="studio-headline__line">Your day,</span>
-              <span className="studio-headline__line studio-headline__line--italic">
-                timelessly
-              </span>
-              <span className="studio-headline__line">
-                beautiful<span className="studio-headline__dot">.</span>
-              </span>
+          <FadeIn delay={0.08} y={20}>
+            <h1 className="hero-heading font-serif-editorial">
+              Your bridal
+              <span className="hero-heading__italic">radiance,</span>
+              perfected<span className="hero-heading__dot">.</span>
             </h1>
           </FadeIn>
 
-          <FadeIn delay={0.22} y={18}>
-            <p className="studio-subcopy mt-5">
-              Still you &mdash; only more luminous. Bespoke bridal hair, skin artistry &amp; couture draping tailored to your light.
+          <FadeIn delay={0.16} y={16}>
+            <p className="hero-copy">
+              Still you &mdash; only more unforgettable. Couture bridal makeup, sculpted hair &amp; precision draping tailored to your wedding light.
             </p>
           </FadeIn>
 
-          <FadeIn delay={0.32} y={16} className="mt-7 flex flex-wrap items-center gap-5">
-            <Magnet padding={44} strength={4}>
+          <FadeIn delay={0.24} y={14}>
+            <div className="hero-actions">
+              <Magnet padding={40} strength={4}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onOpenContact(
+                      `Interested in ${activeOutfit.label} bridal look (${activeLighting.label} lighting, ${radiancePct}% radiance).`
+                    )
+                  }
+                  onPointerEnter={() => setCtaHovering(true)}
+                  onPointerLeave={() => setCtaHovering(false)}
+                  className="hero-cta group"
+                >
+                  <span>Book Bridal Trial</span>
+                  <span className="hero-cta__orb">
+                    <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </span>
+                </button>
+              </Magnet>
+
               <button
                 type="button"
-                onClick={() =>
-                  onOpenContact(
-                    `Interested in ${activeOutfit.label} bridal look (${activeLighting.label} lighting, ${radiancePct}% radiance).`
-                  )
-                }
-                onPointerEnter={() => setCtaHovering(true)}
-                onPointerLeave={() => setCtaHovering(false)}
-                className="studio-cta-primary group cursor-pointer inline-flex items-center gap-4 rounded-full pl-6 pr-2 py-2 text-sm font-medium tracking-wide transition-all duration-200 active:scale-[0.98] whitespace-nowrap shrink-0"
+                onClick={handleSurpriseStyle}
+                aria-label="Try a surprise bridal look combination"
+                title="Surprise Bridal Edit"
+                className="hero-surprise-btn group"
               >
-                <span>Plan your bridal look</span>
-                <span className="studio-cta-primary__orb w-9 h-9 rounded-full flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                  <ArrowUpRight className="w-4 h-4" />
-                </span>
+                <Shuffle className="w-4 h-4 transition-transform duration-300 group-hover:rotate-180" />
               </button>
-            </Magnet>
-
-            <button
-              type="button"
-              onClick={handleSurpriseStyle}
-              aria-label="Try a surprise bridal look combination"
-              className="studio-shuffle-link group cursor-pointer inline-flex items-center gap-2 text-xs font-medium tracking-wide transition-colors whitespace-nowrap shrink-0"
-            >
-              <Shuffle className="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-180" />
-              <span>Surprise edit</span>
-            </button>
+            </div>
           </FadeIn>
 
-          <FadeIn delay={0.44} y={14} className="studio-footnote mt-8 w-full max-w-[310px]">
-            <div className="studio-footnote__row">
-              <span>The Bridal Edit</span>
-              <span aria-hidden="true">·</span>
-              <span>Private Appointments</span>
+          <FadeIn delay={0.32} y={14}>
+            <div className="hero-highlights">
+              <div className="hero-highlight-chip">
+                <strong>HD &amp; Airbrush</strong>
+                <span>16-hr bridal finish</span>
+              </div>
+              <div className="hero-highlight-chip">
+                <strong>Private Suite</strong>
+                <span>By appointment</span>
+              </div>
             </div>
           </FadeIn>
         </div>
 
-        {/* Center Spacer on desktop for the Living Bride Portrait */}
-        <div className="hidden lg:block lg:w-[clamp(390px,35vw,520px)] pointer-events-none" />
+        {/* CENTER SPACER (Reserves clean space on desktop for the centered Living Bride) */}
+        <div className="hero-center-spacer" aria-hidden="true" />
 
-        {/* RIGHT SIDE: Weightless, Zero-Box Editorial Atelier Controls */}
-        <FadeIn delay={0.18} y={16} className="studio-atelier pointer-events-auto">
-          <div className="studio-atelier__inner" aria-labelledby="studio-atelier-title">
-            <header className="studio-atelier__head">
-              <p className="studio-atelier__eyebrow">Live Bridal Studio</p>
-              <h2 id="studio-atelier-title" className="studio-atelier__title font-serif-editorial">
-                Curate <em>her look</em>
-              </h2>
-            </header>
+        {/* RIGHT SIDE: Sculpted Floating Ivory Atelier Capsules (No Cluttered Box or Wireframes) */}
+        <FadeIn delay={0.16} y={18} className="hero-right">
+          {/* Capsule 1: Lehenga Drape Medallions */}
+          <div className="hero-capsule">
+            <div className="hero-capsule__top">
+              <span className="hero-capsule__eyebrow">Lehenga Palette</span>
+              <span className="hero-capsule__serif font-serif-editorial">
+                {activeOutfit.label}
+              </span>
+            </div>
 
-            {/* 1. Couture Drape — Tactile Circular Swatch Medallions */}
-            <fieldset className="studio-atelier__group">
-              <div className="studio-atelier__label-row">
-                <legend className="studio-atelier__label">Couture Drape</legend>
-                <span className="studio-atelier__value font-serif-editorial">
-                  {activeOutfit.label}
-                </span>
-              </div>
-
-              <div className="studio-drape-row" role="radiogroup" aria-label="Select bridal lehenga drape">
-                {BRIDAL_OUTFITS.map((item) => {
-                  const isSelected = outfit === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={isSelected}
-                      aria-label={`Switch lehenga to ${item.label}`}
-                      onClick={() => {
-                        setBeforeMode(false);
-                        setOutfit(item.id);
-                        announceReaction(`Couture drape: ${item.label}`);
-                      }}
-                      className="studio-drape-btn group"
-                      data-active={isSelected}
-                    >
-                      <span className="studio-drape-btn__ring-wrap">
-                        {isSelected && (
-                          <motion.span
-                            layoutId="active-drape-orbit"
-                            className="studio-drape-btn__orbit"
-                            transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                          />
-                        )}
-                        <span
-                          aria-hidden="true"
-                          className="studio-drape-btn__disc"
-                          style={{
-                            background: `radial-gradient(circle at 32% 28%, ${item.accent}66 0%, ${item.swatch} 54%, ${item.swatch} 100%)`,
-                          }}
-                        />
-                      </span>
-                      <span className="studio-drape-btn__name">
-                        {SHORT_DRAPE_LABELS[item.id]}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
-
-            {/* 2. Ambience Lighting — Unboxed Editorial Hairline Tabs */}
-            <fieldset className="studio-atelier__group">
-              <div className="studio-atelier__label-row">
-                <legend className="studio-atelier__label">Lighting Mood</legend>
-              </div>
-
-              <div className="studio-mood-tabs" role="radiogroup" aria-label="Select studio lighting mood">
-                {LIGHTING_OPTIONS.map((option) => {
-                  const isSelected = lighting === option.id;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={isSelected}
-                      onClick={() => {
-                        setLighting(option.id);
-                        announceReaction(`${option.label} lighting`);
-                      }}
-                      className="studio-mood-tab"
-                      data-active={isSelected}
-                    >
-                      <span>{option.label}</span>
+            <div
+              className="hero-swatches"
+              role="radiogroup"
+              aria-label="Select bridal lehenga drape"
+            >
+              {BRIDAL_OUTFITS.map((item) => {
+                const isSelected = outfit === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    aria-label={`Switch lehenga to ${item.label}`}
+                    onClick={() => {
+                      setBeforeMode(false);
+                      setOutfit(item.id);
+                      announceReaction(`Couture drape: ${item.label}`);
+                    }}
+                    className="hero-swatch"
+                    data-active={isSelected}
+                  >
+                    <span className="hero-swatch__ring">
                       {isSelected && (
                         <motion.span
-                          layoutId="active-lighting-rule"
-                          className="studio-mood-tab__rule"
-                          transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                          layoutId="hero-center-swatch"
+                          className="hero-swatch__orbit"
+                          transition={{ type: 'spring', stiffness: 380, damping: 28 }}
                         />
                       )}
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
+                      <span
+                        aria-hidden="true"
+                        className="hero-swatch__disc"
+                        style={{
+                          background: `radial-gradient(circle at 32% 28%, ${item.accent}70 0%, ${item.swatch} 58%, ${item.swatch} 100%)`,
+                        }}
+                      />
+                    </span>
+                    <span className="hero-swatch__label">
+                      {SHORT_DRAPE_LABELS[item.id]}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
-            {/* 3. Skin Radiance — Ultra-Slim Brass Fader */}
-            <div className="studio-atelier__group">
-              <div className="studio-atelier__label-row">
-                <label htmlFor="studio-radiance" className="studio-atelier__label">
+          {/* Capsule 2: Studio Lighting & Skin Radiance */}
+          <div className="hero-capsule">
+            <div className="hero-capsule__top">
+              <span className="hero-capsule__eyebrow">
+                <Sun className="w-3 h-3" />
+                <span>Studio Light</span>
+              </span>
+              <span className="hero-capsule__note">{activeLighting.label}</span>
+            </div>
+
+            <div
+              className="hero-mood-bar"
+              role="radiogroup"
+              aria-label="Select studio lighting mood"
+            >
+              {LIGHTING_OPTIONS.map((option) => {
+                const isSelected = lighting === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    onClick={() => {
+                      setLighting(option.id);
+                      announceReaction(`${option.label} lighting`);
+                    }}
+                    className="hero-mood-btn"
+                    data-active={isSelected}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="hero-center-light"
+                        className="hero-mood-btn__bg"
+                        transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                      />
+                    )}
+                    <span className="relative z-10">{option.short}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="hero-radiance-wrap">
+              <div className="hero-capsule__top" style={{ marginBottom: 6 }}>
+                <label htmlFor="studio-radiance" className="hero-capsule__eyebrow">
                   Skin Radiance
                 </label>
                 <output
                   htmlFor="studio-radiance"
-                  className="studio-atelier__metric tabular-nums"
+                  className="hero-capsule__metric tabular-nums"
                 >
                   {radiancePct}%
                 </output>
               </div>
-
-              <div className="studio-fader">
+              <div className="hero-fader">
                 <input
                   id="studio-radiance"
                   type="range"
@@ -394,25 +391,24 @@ export function HeroSection({ onOpenContact, revealToken = 0 }: HeroSectionProps
                 />
               </div>
             </div>
-
-            {/* 4. Editorial Link — Open Hairline Anchor */}
-            <a className="studio-atelier__story-link group" href="#gallery">
-              <span>Explore bridal stories</span>
-              <ArrowUpRight
-                aria-hidden="true"
-                className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              />
-            </a>
           </div>
+
+          {/* Capsule 3: Direct Jump to Full Bridal Atelier */}
+          <a href="#bridals" className="hero-atelier-link group">
+            <span className="hero-atelier-link__copy">
+              <strong>Open Bridal Atelier</strong>
+              <span>Try 6 full ceremony looks &amp; book</span>
+            </span>
+            <span className="hero-atelier-link__orb">
+              <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </span>
+          </a>
         </FadeIn>
       </div>
 
-      {/* Single Full Waist-Up Living Bridal Portrait + Optional Split Wipe Curtain (PRESERVED) */}
-      <div
-        ref={portraitStageRef}
-        className="studio-portrait relative mx-auto w-[min(92vw,420px)] lg:mx-0 lg:absolute lg:left-1/2 lg:-translate-x-1/2 lg:bottom-0 z-10 lg:w-[clamp(440px,73vh,610px)]"
-      >
-        <FadeIn delay={0.25} y={32}>
+      {/* DEAD-CENTER LIVING BRIDAL PORTRAIT (Unobstructed, Zero Lines Behind Her) */}
+      <div ref={portraitStageRef} className="studio-portrait">
+        <FadeIn delay={0.2} y={28}>
           <LivingBridePortrait
             ref={brideRef}
             beforeMode={beforeMode}
@@ -516,137 +512,139 @@ export function HeroSection({ onOpenContact, revealToken = 0 }: HeroSectionProps
         )}
       </AnimatePresence>
 
-      {/* Bottom Interactive Studio Action Bar (All Interactive Effects Preserved) */}
-      <div className="studio-actions relative z-20 w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pb-5 sm:pb-7 flex flex-wrap items-center justify-between gap-3">
-        <p className="studio-actions__hint text-xs font-normal tracking-wide min-h-[18px]">
-          {reactionNote
-            ? reactionNote
-            : beforeMode && compareMode === 'split'
-            ? 'Drag the silk divider across her to compare Before & Bridal'
-            : beforeMode
-            ? 'Sweep your cursor across her to reveal the bridal glow'
-            : 'Her eyes follow your cursor. Drag a cheek to stretch it.'}
-        </p>
+      {/* Sleek Floating Bottom Studio Effects Dock */}
+      <div className="hero-dock-wrap">
+        <div className="hero-dock">
+          <p className="hero-dock__hint">
+            {reactionNote
+              ? reactionNote
+              : beforeMode && compareMode === 'split'
+              ? 'Drag the silk divider across her to compare Before & Bridal'
+              : beforeMode
+              ? 'Sweep your cursor across her to reveal the bridal glow'
+              : 'Her eyes follow your cursor · Drag a cheek to play'}
+          </p>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => brideRef.current?.triggerPetals()}
-            className="studio-fx-btn"
-          >
-            <Flower2 className="w-3.5 h-3.5 text-[#737B4C]" />
-            <span>Petals</span>
-          </button>
+          <div className="hero-dock__actions">
+            <button
+              type="button"
+              onClick={() => brideRef.current?.triggerPetals()}
+              className="studio-fx-btn"
+            >
+              <Flower2 className="w-3.5 h-3.5 text-[#737B4C]" />
+              <span>Petals</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              setBreezeOn((prev) => {
-                const next = !prev;
-                announceReaction(next ? 'Soft silk breeze on' : 'Silk breeze paused');
-                return next;
-              });
-            }}
-            aria-pressed={breezeOn}
-            className="studio-fx-btn"
-            data-active={breezeOn}
-          >
-            <Wind className="w-3.5 h-3.5" />
-            <span>Breeze</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => {
+                setBreezeOn((prev) => {
+                  const next = !prev;
+                  announceReaction(next ? 'Soft silk breeze on' : 'Silk breeze paused');
+                  return next;
+                });
+              }}
+              aria-pressed={breezeOn}
+              className="studio-fx-btn"
+              data-active={breezeOn}
+            >
+              <Wind className="w-3.5 h-3.5" />
+              <span>Breeze</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => brideRef.current?.triggerKiss()}
-            className="studio-fx-btn"
-          >
-            <Heart className="w-3.5 h-3.5 text-[#737B4C]" />
-            <span>Kiss</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => brideRef.current?.triggerKiss()}
+              className="studio-fx-btn"
+            >
+              <Heart className="w-3.5 h-3.5 text-[#737B4C]" />
+              <span>Kiss</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => brideRef.current?.triggerSparkle()}
-            className="studio-fx-btn"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-[#B9A36A]" />
-            <span>Shimmer</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => brideRef.current?.triggerSparkle()}
+              className="studio-fx-btn"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#B9A36A]" />
+              <span>Shimmer</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              setGlowTrailOn((prev) => {
-                const next = !prev;
-                announceReaction(next ? 'Gold stardust cursor trail on' : 'Stardust trail off');
-                return next;
-              });
-            }}
-            aria-pressed={glowTrailOn}
-            className="studio-fx-btn"
-            data-active={glowTrailOn}
-            data-tone="brass"
-          >
-            <Wand2 className="w-3.5 h-3.5" />
-            <span>Glow Dust</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => {
+                setGlowTrailOn((prev) => {
+                  const next = !prev;
+                  announceReaction(next ? 'Gold stardust cursor trail on' : 'Stardust trail off');
+                  return next;
+                });
+              }}
+              aria-pressed={glowTrailOn}
+              className="studio-fx-btn"
+              data-active={glowTrailOn}
+              data-tone="brass"
+            >
+              <Wand2 className="w-3.5 h-3.5" />
+              <span>Glow Dust</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={handleCaptureLook}
-            className="studio-fx-btn"
-          >
-            <Camera className="w-3.5 h-3.5 text-[#737B4C]" />
-            <span>Snap Look</span>
-          </button>
+            <button
+              type="button"
+              onClick={handleCaptureLook}
+              className="studio-fx-btn"
+            >
+              <Camera className="w-3.5 h-3.5 text-[#737B4C]" />
+              <span>Snap Look</span>
+            </button>
 
-          {beforeMode && (
-            <div className="studio-compare-toggle inline-flex items-center p-0.5 rounded-full">
-              <button
-                type="button"
-                onClick={() => setCompareMode('lens')}
-                className={`cursor-pointer px-2.5 py-1.5 rounded-full text-[11px] font-medium transition-colors whitespace-nowrap ${
-                  compareMode === 'lens'
-                    ? 'bg-[#737B4C] text-white'
-                    : 'studio-compare-toggle__idle'
-                }`}
-              >
-                Lens
-              </button>
-              <button
-                type="button"
-                onClick={() => setCompareMode('split')}
-                className={`cursor-pointer px-2.5 py-1.5 rounded-full text-[11px] font-medium transition-colors whitespace-nowrap ${
-                  compareMode === 'split'
-                    ? 'bg-[#737B4C] text-white'
-                    : 'studio-compare-toggle__idle'
-                }`}
-              >
-                Split
-              </button>
-            </div>
-          )}
+            {beforeMode && (
+              <div className="studio-compare-toggle inline-flex items-center p-0.5 rounded-full">
+                <button
+                  type="button"
+                  onClick={() => setCompareMode('lens')}
+                  className={`cursor-pointer px-2.5 py-1.5 rounded-full text-[11px] font-medium transition-colors whitespace-nowrap ${
+                    compareMode === 'lens'
+                      ? 'bg-[#737B4C] text-white'
+                      : 'studio-compare-toggle__idle'
+                  }`}
+                >
+                  Lens
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCompareMode('split')}
+                  className={`cursor-pointer px-2.5 py-1.5 rounded-full text-[11px] font-medium transition-colors whitespace-nowrap ${
+                    compareMode === 'split'
+                      ? 'bg-[#737B4C] text-white'
+                      : 'studio-compare-toggle__idle'
+                  }`}
+                >
+                  Split
+                </button>
+              </div>
+            )}
 
-          <button
-            type="button"
-            onClick={() => {
-              setBeforeMode((prev) => {
-                const next = !prev;
-                announceReaction(
-                  next
-                    ? 'Before compare active — use Lens or Split Wipe'
-                    : 'Full bridal look'
-                );
-                return next;
-              });
-            }}
-            aria-pressed={beforeMode}
-            className="studio-fx-btn studio-fx-btn--compare"
-            data-active={beforeMode}
-          >
-            <span>{beforeMode ? 'Back to bridal' : 'See the before'}</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </button>
+            <button
+              type="button"
+              onClick={() => {
+                setBeforeMode((prev) => {
+                  const next = !prev;
+                  announceReaction(
+                    next
+                      ? 'Before compare active — use Lens or Split Wipe'
+                      : 'Full bridal look'
+                  );
+                  return next;
+                });
+              }}
+              aria-pressed={beforeMode}
+              className="studio-fx-btn studio-fx-btn--compare"
+              data-active={beforeMode}
+            >
+              <span>{beforeMode ? 'Back to bridal' : 'See the before'}</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
       </div>
     </section>

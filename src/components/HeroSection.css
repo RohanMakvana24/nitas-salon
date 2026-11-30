@@ -10,7 +10,7 @@
 }
 
 /* ==========================================================================
-   Living Bridal Portrait WebGL Stage (Preserved)
+   Living Bridal Portrait WebGL Stage (Preserved 100%)
    ========================================================================== */
 .bride-portrait-wrap {
   position: relative;
@@ -75,12 +75,8 @@
 }
 
 @keyframes bridalFlap {
-  from {
-    transform: rotate(-18deg);
-  }
-  to {
-    transform: rotate(18deg);
-  }
+  from { transform: rotate(-18deg); }
+  to { transform: rotate(18deg); }
 }
 
 .bride-prop-hand {
@@ -91,20 +87,12 @@
   stroke-linejoin: round;
 }
 
-.bride-prop-hand .grab {
-  display: none;
-}
-
-.bride-prop-hand.shut .open {
-  display: none;
-}
-
-.bride-prop-hand.shut .grab {
-  display: block;
-}
+.bride-prop-hand .grab { display: none; }
+.bride-prop-hand.shut .open { display: none; }
+.bride-prop-hand.shut .grab { display: block; }
 
 /* ==========================================================================
-   Hero Canvas & Dual-Theme Botanical Palette Tokens
+   Hero Canvas & Dual-Theme Botanical Palette Tokens (Zero Background Lines)
    ========================================================================== */
 .bridal-studio {
   --hero-bg: #F7F5EE;
@@ -114,32 +102,33 @@
   --hero-accent-dark: #394638;
   --hero-brass: #B9A36A;
   --hero-umber: #79543C;
-  --hero-line: rgba(57, 70, 56, 0.16);
-  --hero-line-soft: rgba(57, 70, 56, 0.1);
-  --hero-track: rgba(57, 70, 56, 0.18);
-  --hero-arch-border: rgba(185, 163, 106, 0.42);
-  --hero-arch-inner: rgba(163, 172, 150, 0.35);
-  --hero-arch-glow: radial-gradient(ellipse at 50% 42%, rgba(163, 172, 150, 0.24) 0%, rgba(247, 245, 238, 0) 70%);
-  --hero-surface-frosted: rgba(255, 255, 255, 0.72);
-  --hero-surface-hover: #FFFFFF;
+  --hero-line: rgba(57, 70, 56, 0.13);
+  --hero-track: rgba(57, 70, 56, 0.16);
+  --hero-surface: rgba(255, 255, 255, 0.84);
+  --hero-surface-strong: #FFFFFF;
+  --hero-surface-soft: rgba(238, 234, 222, 0.78);
+  --hero-center-glow: radial-gradient(circle at 50% 48%, rgba(185, 163, 106, 0.2) 0%, rgba(163, 172, 150, 0.13) 42%, transparent 70%);
+  --hero-shadow: 0 2px 6px rgba(57, 70, 56, 0.04), 0 18px 38px -18px rgba(57, 70, 56, 0.14);
 
   background-color: var(--hero-bg);
   color: var(--hero-ink);
-  padding-top: calc(var(--salon-header-h, 74px) + 28px);
+  padding-top: calc(var(--salon-header-h, 74px) + 22px);
   min-height: 820px;
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  overflow: hidden;
+  overflow-x: clip;
   isolation: isolate;
   scroll-margin-top: 0;
 }
 
 .bridal-studio[data-lighting='golden'] {
-  --hero-bg: #F7F0E3;
-  --hero-arch-glow: radial-gradient(ellipse at 55% 36%, rgba(185, 163, 106, 0.32) 0%, rgba(247, 240, 227, 0) 70%);
+  --hero-bg: #F6EFE2;
+  --hero-center-glow: radial-gradient(circle at 52% 44%, rgba(214, 176, 102, 0.3) 0%, rgba(185, 163, 106, 0.12) 45%, transparent 72%);
 }
 
 .bridal-studio[data-lighting='candle'] {
-  --hero-bg: #F1EBDD;
-  --hero-arch-glow: radial-gradient(ellipse at 50% 42%, rgba(185, 163, 106, 0.36) 0%, rgba(241, 235, 221, 0) 72%);
+  --hero-bg: #F0E9DA;
+  --hero-center-glow: radial-gradient(circle at 50% 46%, rgba(196, 146, 86, 0.34) 0%, rgba(121, 84, 60, 0.12) 46%, transparent 72%);
 }
 
 /* Dark Theme Parity */
@@ -150,506 +139,572 @@ html[data-theme='dark'] .bridal-studio {
   --hero-accent: #737B4C;
   --hero-accent-dark: #394638;
   --hero-brass: #B9A36A;
-  --hero-umber: #B9A36A;
-  --hero-line: rgba(163, 172, 150, 0.22);
-  --hero-line-soft: rgba(163, 172, 150, 0.14);
-  --hero-track: rgba(163, 172, 150, 0.26);
-  --hero-arch-border: rgba(185, 163, 106, 0.3);
-  --hero-arch-inner: rgba(163, 172, 150, 0.18);
-  --hero-arch-glow: radial-gradient(ellipse at 50% 42%, rgba(115, 123, 76, 0.28) 0%, rgba(24, 31, 24, 0) 70%);
-  --hero-surface-frosted: rgba(33, 42, 33, 0.78);
-  --hero-surface-hover: #2B362B;
+  --hero-umber: #D4BE88;
+  --hero-line: rgba(163, 172, 150, 0.2);
+  --hero-track: rgba(163, 172, 150, 0.24);
+  --hero-surface: rgba(33, 42, 33, 0.84);
+  --hero-surface-strong: #243024;
+  --hero-surface-soft: rgba(43, 54, 43, 0.78);
+  --hero-center-glow: radial-gradient(circle at 50% 48%, rgba(185, 163, 106, 0.2) 0%, rgba(115, 123, 76, 0.16) 44%, transparent 70%);
+  --hero-shadow: 0 20px 42px -18px rgba(0, 0, 0, 0.52);
 }
 
 html[data-theme='dark'] .bridal-studio[data-lighting='golden'] {
   --hero-bg: #1E2118;
-  --hero-arch-glow: radial-gradient(ellipse at 55% 36%, rgba(185, 163, 106, 0.26) 0%, rgba(30, 33, 24, 0) 70%);
+  --hero-center-glow: radial-gradient(circle at 52% 44%, rgba(185, 163, 106, 0.28) 0%, transparent 72%);
 }
 
 html[data-theme='dark'] .bridal-studio[data-lighting='candle'] {
   --hero-bg: #1D1B16;
-  --hero-arch-glow: radial-gradient(ellipse at 50% 42%, rgba(185, 163, 106, 0.32) 0%, rgba(29, 27, 22, 0) 72%);
-}
-
-.bridal-studio .font-serif-editorial {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-}
-
-.bridal-studio .bride-portrait-wrap:focus-visible {
-  outline: 2px solid var(--hero-accent);
-  outline-offset: 8px;
+  --hero-center-glow: radial-gradient(circle at 50% 46%, rgba(185, 163, 106, 0.34) 0%, transparent 72%);
 }
 
 .bridal-studio button:focus-visible,
 .bridal-studio a:focus-visible,
 .bridal-studio input:focus-visible {
   outline: 2px solid var(--hero-accent);
-  outline-offset: 4px;
+  outline-offset: 3px;
 }
 
-/* Concentric Botanical Arch */
-.bridal-arch {
-  border: 1px solid var(--hero-arch-border);
-  border-bottom: 0;
-  background: var(--hero-arch-glow);
-}
-
-.bridal-arch__inner {
-  border: 1px solid var(--hero-arch-inner);
-  border-bottom: 0;
+/* Soft Seamless Center Glow Behind Bride (ZERO lines/strokes) */
+.hero-center-glow {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: min(88vw, 760px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: var(--hero-center-glow);
+  pointer-events: none;
+  z-index: 0;
+  transition: background 0.75s ease;
 }
 
 /* ==========================================================================
-   LEFT SIDE: Haute-Couture Editorial Masthead (Unboxed)
+   3-Column Centered-Bride Layout
    ========================================================================== */
-.studio-kicker__rule {
-  width: 28px;
-  height: 1px;
-  background-color: var(--hero-brass);
-  flex-shrink: 0;
+.hero-grid {
+  position: relative;
+  z-index: 20;
+  flex: 1;
+  width: 100%;
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 3.6vw, 52px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(380px, 34vw, 510px) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  pointer-events: none;
 }
 
-.studio-kicker__text {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
+/* LEFT EDITORIAL COLUMN */
+.hero-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 390px;
+  margin-top: -24px;
+  pointer-events: auto;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--hero-surface);
+  border: 1px solid var(--hero-line);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--hero-umber);
+  margin-bottom: 18px;
 }
 
-.studio-kicker__sep {
-  color: var(--hero-brass);
-  font-size: 12px;
+.hero-badge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--hero-brass);
 }
 
-.studio-headline {
+.hero-heading {
   margin: 0;
   font-weight: 400;
-  font-size: clamp(3.15rem, 5vw, 4.95rem);
-  line-height: 0.96;
-  letter-spacing: -0.024em;
+  font-size: clamp(3.1rem, 4.8vw, 4.95rem);
+  line-height: 0.94;
+  letter-spacing: -0.026em;
   color: var(--hero-ink);
-  text-wrap: balance;
 }
 
-.studio-headline__line {
+.hero-heading__italic {
   display: block;
-}
-
-.studio-headline__line--italic {
   font-style: italic;
   font-weight: 400;
   color: var(--hero-accent);
-  padding-left: clamp(14px, 2vw, 32px);
+  padding-left: clamp(10px, 1.5vw, 22px);
 }
 
-html[data-theme='dark'] .studio-headline__line--italic {
+html[data-theme='dark'] .hero-heading__italic {
   color: var(--hero-brass);
 }
 
-.studio-headline__dot {
+.hero-heading__dot {
   color: var(--hero-brass);
 }
 
-.studio-subcopy {
-  margin-bottom: 0;
-  max-width: 31ch;
+.hero-copy {
+  margin: 18px 0 0;
+  max-width: 34ch;
   font-size: 14.5px;
-  line-height: 1.72;
+  line-height: 1.7;
   color: var(--hero-muted);
 }
 
-.studio-cta-primary {
-  background-color: var(--hero-accent);
-  color: #FFFFFF;
-  box-shadow: 0 14px 30px -8px rgba(57, 70, 56, 0.3);
-}
-
-.studio-cta-primary:hover {
-  background-color: var(--hero-accent-dark);
-  box-shadow: 0 18px 34px -8px rgba(57, 70, 56, 0.38);
-}
-
-.studio-cta-primary__orb {
-  background-color: #FFFFFF;
-  color: var(--hero-accent-dark);
-}
-
-.studio-shuffle-link {
-  padding: 6px 2px;
-  border: 0;
-  border-bottom: 1px solid var(--hero-line);
-  background: transparent;
-  color: var(--hero-muted);
-}
-
-.studio-shuffle-link:hover {
-  color: var(--hero-ink);
-  border-bottom-color: var(--hero-brass);
-}
-
-.studio-footnote {
-  padding-top: 16px;
-  border-top: 1px solid var(--hero-line);
-}
-
-.studio-footnote__row {
+.hero-actions {
+  margin-top: 24px;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+}
+
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 7px 7px 22px;
+  background: #394638;
+  color: #F7F5EE;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 14px 28px -10px rgba(57, 70, 56, 0.36);
+  transition: background-color 0.22s ease, transform 0.2s ease, box-shadow 0.22s ease;
+}
+
+.hero-cta:hover {
+  background: #737B4C;
+  transform: translateY(-1px);
+  box-shadow: 0 18px 34px -10px rgba(57, 70, 56, 0.44);
+}
+
+.hero-cta__orb {
+  width: 35px;
+  height: 35px;
+  border-radius: 999px;
+  background: #F7F5EE;
+  color: #394638;
+  display: grid;
+  place-items: center;
+}
+
+.hero-surprise-btn {
+  width: 49px;
+  height: 49px;
+  border-radius: 999px;
+  border: 1px solid var(--hero-line);
+  background: var(--hero-surface);
+  color: var(--hero-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: var(--hero-shadow);
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.hero-surprise-btn:hover {
+  border-color: var(--hero-accent);
+  background: #737B4C;
+  color: #FFFFFF;
+}
+
+/* Soft Tonal Editorial Highlights */
+.hero-highlights {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hero-highlight-chip {
+  display: flex;
+  flex-direction: column;
+  padding: 9px 14px;
+  border-radius: 16px;
+  background: var(--hero-surface);
+  border: 1px solid var(--hero-line);
+  box-shadow: var(--hero-shadow);
+}
+
+.hero-highlight-chip strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--hero-ink);
+  line-height: 1.2;
+}
+
+.hero-highlight-chip span {
   font-size: 11px;
+  color: var(--hero-muted);
+  margin-top: 2px;
+}
+
+.hero-center-spacer {
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   RIGHT SIDE: Sculpted Floating Porcelain Atelier Capsules
+   ========================================================================== */
+.hero-right {
+  width: 100%;
+  max-width: 306px;
+  justify-self: end;
+  margin-top: -18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.hero-capsule {
+  padding: 15px 16px;
+  border-radius: 22px;
+  background: var(--hero-surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--hero-line);
+  box-shadow: var(--hero-shadow);
+}
+
+.hero-capsule__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 11px;
+}
+
+.hero-capsule__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--hero-muted);
 }
 
-/* ==========================================================================
-   RIGHT SIDE: Zero-Box Editorial Atelier Controls
-   ========================================================================== */
-.studio-atelier {
-  width: 100%;
-  max-width: 296px;
-  min-width: 0;
-  justify-self: end;
-}
-
-.studio-atelier__inner {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  background: transparent;
-  border: 0;
-  padding: 0;
-}
-
-.studio-atelier__head {
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--hero-line);
-}
-
-.studio-atelier__eyebrow {
-  margin: 0 0 6px;
-  font-size: 10.5px;
+.hero-capsule__serif {
+  font-size: 16px;
+  font-style: italic;
   font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  color: var(--hero-ink);
+}
+
+.hero-capsule__note {
+  font-size: 11px;
+  font-weight: 600;
   color: var(--hero-umber);
 }
 
-.studio-atelier__title {
-  margin: 0;
-  font-size: clamp(1.75rem, 2.35vw, 2.3rem);
-  font-weight: 400;
-  line-height: 1.05;
-  letter-spacing: -0.015em;
-  color: var(--hero-ink);
+.hero-capsule__metric {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--hero-umber);
 }
 
-.studio-atelier__title em {
-  font-style: italic;
-  color: var(--hero-accent);
-}
-
-html[data-theme='dark'] .studio-atelier__title em {
-  color: var(--hero-brass);
-}
-
-.studio-atelier__group {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 0;
-  padding: 0 0 18px;
-  border: 0;
-  border-bottom: 1px solid var(--hero-line-soft);
-}
-
-.studio-atelier__label-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.studio-atelier__label {
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--hero-muted);
-}
-
-.studio-atelier__value {
-  font-size: 16px;
-  font-style: italic;
-  font-weight: 500;
-  color: var(--hero-ink);
-  white-space: nowrap;
-}
-
-.studio-atelier__metric {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--hero-ink);
-}
-
-/* Circular Tactile Textile Swatches */
-.studio-drape-row {
+/* Tactile Silk Lehenga Medallions */
+.hero-swatches {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  padding-top: 2px;
+  gap: 6px;
 }
 
-.studio-drape-btn {
+.hero-swatch {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 2px 0;
+  gap: 6px;
+  padding: 6px 2px;
+  border-radius: 14px;
   border: 0;
   background: transparent;
   cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
-.studio-drape-btn__ring-wrap {
+.hero-swatch:hover {
+  background: var(--hero-surface-soft);
+}
+
+.hero-swatch__ring {
   position: relative;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
 }
 
-.studio-drape-btn__orbit {
+.hero-swatch__orbit {
   position: absolute;
   inset: 0;
   border-radius: 999px;
   border: 1.5px solid var(--hero-accent);
 }
 
-html[data-theme='dark'] .studio-drape-btn__orbit {
+html[data-theme='dark'] .hero-swatch__orbit {
   border-color: var(--hero-brass);
 }
 
-.studio-drape-btn__disc {
-  width: 32px;
-  height: 32px;
+.hero-swatch__disc {
+  width: 28px;
+  height: 28px;
   border-radius: 999px;
   border: 1px solid rgba(34, 36, 32, 0.18);
   box-shadow:
     inset 0 2px 5px rgba(255, 255, 255, 0.35),
-    0 6px 14px -4px rgba(34, 36, 32, 0.24);
+    0 5px 12px -4px rgba(34, 36, 32, 0.24);
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-html[data-theme='dark'] .studio-drape-btn__disc {
-  border-color: rgba(247, 245, 238, 0.28);
-}
-
-.studio-drape-btn:hover .studio-drape-btn__disc {
+.hero-swatch:hover .hero-swatch__disc {
   transform: scale(1.08);
 }
 
-.studio-drape-btn__name {
+.hero-swatch__label {
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.02em;
   color: var(--hero-muted);
-  transition: color 0.18s ease;
   white-space: nowrap;
 }
 
-.studio-drape-btn[data-active='true'] .studio-drape-btn__name,
-.studio-drape-btn:hover .studio-drape-btn__name {
+.hero-swatch[data-active='true'] .hero-swatch__label {
   color: var(--hero-ink);
-  font-weight: 600;
+  font-weight: 700;
 }
 
-/* Unboxed Editorial Lighting Tabs */
-.studio-mood-tabs {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border-bottom: 1px solid var(--hero-line-soft);
+/* Segmented Studio Lighting Pill Bar */
+.hero-mood-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--hero-surface-soft);
 }
 
-.studio-mood-tab {
+.hero-mood-btn {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 38px;
-  padding: 6px 0 10px;
+  min-height: 31px;
+  padding: 0 8px;
   border: 0;
+  border-radius: 999px;
   background: transparent;
   color: var(--hero-muted);
-  font-size: 12.5px;
-  font-weight: 500;
-  white-space: nowrap;
+  font-size: 11.5px;
+  font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
   transition: color 0.18s ease;
 }
 
-.studio-mood-tab:hover,
-.studio-mood-tab[data-active='true'] {
-  color: var(--hero-ink);
+.hero-mood-btn[data-active='true'] {
+  color: #F7F5EE;
 }
 
-.studio-mood-tab[data-active='true'] {
-  font-weight: 600;
-}
-
-.studio-mood-tab__rule {
+.hero-mood-btn__bg {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background-color: var(--hero-accent);
+  inset: 0;
+  border-radius: 999px;
+  background: #394638;
 }
 
-html[data-theme='dark'] .studio-mood-tab__rule {
-  background-color: var(--hero-brass);
+html[data-theme='dark'] .hero-mood-btn__bg {
+  background: #737B4C;
 }
 
-/* Slim Architectural Radiance Fader */
-.studio-fader {
+.hero-radiance-wrap {
+  margin-top: 14px;
+}
+
+.hero-fader {
   display: flex;
   align-items: center;
   padding: 4px 0;
 }
 
-.studio-fader input[type='range'] {
+.hero-fader input[type='range'] {
   width: 100%;
-  height: 2px;
+  height: 4px;
   border-radius: 999px;
   appearance: none;
   cursor: pointer;
 }
 
-.studio-fader input[type='range']::-webkit-slider-thumb {
+.hero-fader input[type='range']::-webkit-slider-thumb {
   appearance: none;
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   border-radius: 999px;
-  background: var(--hero-bg);
-  border: 2px solid var(--hero-accent);
-  box-shadow: 0 2px 8px rgba(34, 36, 32, 0.18);
-  transition: transform 0.16s ease, border-color 0.16s ease;
+  background: var(--hero-surface-strong);
+  border: 2.5px solid var(--hero-accent);
+  box-shadow: 0 2px 8px rgba(34, 36, 32, 0.22);
 }
 
-.studio-fader input[type='range']::-webkit-slider-thumb:hover {
-  transform: scale(1.16);
-  border-color: var(--hero-brass);
-}
-
-.studio-fader input[type='range']::-moz-range-thumb {
-  width: 13px;
-  height: 13px;
+.hero-fader input[type='range']::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
   border-radius: 999px;
-  background: var(--hero-bg);
-  border: 2px solid var(--hero-accent);
-  box-shadow: 0 2px 8px rgba(34, 36, 32, 0.18);
+  background: var(--hero-surface-strong);
+  border: 2.5px solid var(--hero-accent);
+  box-shadow: 0 2px 8px rgba(34, 36, 32, 0.22);
 }
 
-html[data-theme='dark'] .studio-fader input[type='range']::-webkit-slider-thumb {
-  border-color: var(--hero-brass);
-}
-
-html[data-theme='dark'] .studio-fader input[type='range']::-moz-range-thumb {
-  border-color: var(--hero-brass);
-}
-
-/* Bottom Open Editorial Story Link */
-.studio-atelier__story-link {
-  display: inline-flex;
+/* Capsule 3: Atelier Quick Link */
+.hero-atelier-link {
+  display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 2px 0 8px;
-  border-bottom: 1px solid var(--hero-line);
-  color: var(--hero-ink);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+  border-radius: 20px;
+  background: #394638;
+  color: #F7F5EE;
   text-decoration: none;
-  transition: color 0.18s ease, border-color 0.18s ease;
+  box-shadow: 0 14px 28px -12px rgba(57, 70, 56, 0.42);
+  transition: background-color 0.22s ease, transform 0.2s ease;
 }
 
-.studio-atelier__story-link:hover {
-  color: var(--hero-accent);
-  border-bottom-color: var(--hero-accent);
+.hero-atelier-link:hover {
+  background: #737B4C;
+  transform: translateY(-1px);
 }
 
-html[data-theme='dark'] .studio-atelier__story-link:hover {
-  color: var(--hero-brass);
-  border-bottom-color: var(--hero-brass);
+.hero-atelier-link__copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.hero-atelier-link__copy strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.hero-atelier-link__copy span {
+  font-size: 11px;
+  color: rgba(247, 245, 238, 0.78);
+  margin-top: 1px;
+}
+
+.hero-atelier-link__orb {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(247, 245, 238, 0.16);
+  color: #F7F5EE;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
 }
 
 /* ==========================================================================
-   Snapshot Polaroid Card & Bottom Effects Strip
+   DEAD-CENTER LIVING BRIDE STAGE
    ========================================================================== */
+.studio-portrait {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  z-index: 10;
+  width: clamp(430px, 72vh, 600px);
+}
+
+/* ==========================================================================
+   Bottom Floating Studio Interaction Bar & Snapshot Polaroid
+   ========================================================================== */
+.hero-dock-wrap {
+  position: relative;
+  z-index: 25;
+  width: 100%;
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 3.6vw, 52px) 20px;
+}
+
+.hero-dock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px 9px 18px;
+  border-radius: 999px;
+  background: var(--hero-surface);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--hero-line);
+  box-shadow: var(--hero-shadow);
+}
+
+.hero-dock__hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--hero-muted);
+  letter-spacing: 0.01em;
+}
+
+.hero-dock__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
 .studio-snapshot {
-  background: var(--hero-surface-hover);
+  background: var(--hero-surface-strong);
   border: 1px solid var(--hero-line);
   box-shadow: 0 24px 60px rgba(34, 36, 32, 0.22);
 }
 
-.studio-snapshot__label {
-  color: var(--hero-muted);
-}
-
-.studio-snapshot__close {
-  color: var(--hero-muted);
-}
-
-.studio-snapshot__close:hover {
-  background: var(--hero-bg);
-  color: var(--hero-ink);
-}
-
-.studio-snapshot__dl {
-  border: 1px solid var(--hero-line);
-  color: var(--hero-ink);
-}
-
-.studio-snapshot__dl:hover {
-  border-color: var(--hero-accent);
-}
-
-.studio-actions__hint {
-  color: var(--hero-muted);
-}
+.studio-snapshot__label { color: var(--hero-muted); }
+.studio-snapshot__close { color: var(--hero-muted); }
+.studio-snapshot__close:hover { background: var(--hero-bg); color: var(--hero-ink); }
+.studio-snapshot__dl { border: 1px solid var(--hero-line); color: var(--hero-ink); }
+.studio-snapshot__dl:hover { border-color: var(--hero-accent); }
 
 .studio-fx-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 6px 14px;
+  min-height: 34px;
+  padding: 5px 12px;
   border-radius: 999px;
   border: 1px solid var(--hero-line);
-  background: var(--hero-surface-frosted);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: var(--hero-surface-strong);
   color: var(--hero-ink);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  transition:
-    background-color 0.18s ease,
-    border-color 0.18s ease,
-    color 0.18s ease,
-    transform 0.18s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 
 .studio-fx-btn:hover {
   border-color: var(--hero-accent);
-  background: var(--hero-surface-hover);
   transform: translateY(-1px);
 }
 
@@ -666,28 +721,53 @@ html[data-theme='dark'] .studio-atelier__story-link:hover {
 }
 
 .studio-fx-btn--compare {
-  padding-inline: 16px;
+  background: #394638;
+  border-color: #394638;
+  color: #F7F5EE;
+  padding-inline: 14px;
+}
+
+.studio-fx-btn--compare:hover {
+  background: #737B4C;
+  border-color: #737B4C;
+  color: #FFFFFF;
 }
 
 .studio-compare-toggle {
   border: 1px solid var(--hero-line);
-  background: var(--hero-surface-frosted);
+  background: var(--hero-surface-strong);
 }
 
-.studio-compare-toggle__idle {
-  color: var(--hero-muted);
-}
-
-.studio-compare-toggle__idle:hover {
-  color: var(--hero-ink);
-}
+.studio-compare-toggle__idle { color: var(--hero-muted); }
+.studio-compare-toggle__idle:hover { color: var(--hero-ink); }
 
 /* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
-@media (prefers-reduced-motion: reduce) {
-  .bridal-studio .bride-prop-butterfly .wing {
-    animation: none;
+@media (min-width: 1024px) {
+  #main-content #top.bridal-studio {
+    --hero-height: max(840px, 100svh);
+    height: var(--hero-height);
+    padding-top: calc(var(--salon-header-h, 74px) + 26px);
+  }
+
+  .bridal-studio .studio-portrait {
+    width: min(37vw, 590px, calc((var(--hero-height) - var(--salon-header-h, 74px) - 24px) * 0.75));
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1219px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr) 340px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .hero-heading {
+    font-size: 3.3rem;
+  }
+
+  .bridal-studio .studio-portrait {
+    width: min(35vw, 420px);
   }
 }
 
@@ -695,92 +775,92 @@ html[data-theme='dark'] .studio-atelier__story-link:hover {
   .bridal-studio {
     height: auto;
     min-height: 100svh;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    padding-top: calc(var(--salon-header-h, 64px) + 28px);
+    padding-top: calc(var(--salon-header-h, 64px) + 20px);
   }
-  .bridal-studio .studio-grid {
+
+  .hero-grid {
     display: contents;
   }
-  .bridal-studio .studio-intro {
+
+  .hero-left {
     order: 1;
-    margin: 0 24px;
-    max-width: 440px;
-    position: relative;
-    z-index: 20;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 20px;
+    align-items: center;
+    text-align: center;
   }
-  .bridal-studio .studio-portrait {
+
+  .hero-heading__italic {
+    padding-left: 0;
+  }
+
+  .hero-copy {
+    margin-inline: auto;
+  }
+
+  .hero-actions,
+  .hero-highlights {
+    justify-content: center;
+  }
+
+  .hero-center-spacer {
+    display: none;
+  }
+
+  .studio-portrait {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
     order: 2;
-    margin: 22px auto 0;
-    max-width: 420px;
+    margin: 18px auto 0;
+    width: min(92vw, 410px);
   }
-  .bridal-studio .studio-atelier {
+
+  .hero-right {
     order: 3;
-    width: calc(100% - 48px);
     max-width: 440px;
-    margin: 24px auto 26px;
-    position: relative;
-    z-index: 20;
+    width: calc(100% - 32px);
+    margin: 18px auto 16px;
     justify-self: center;
   }
-  .bridal-studio .studio-actions {
+
+  .hero-dock-wrap {
     order: 4;
-    padding: 0 24px 28px;
+    padding: 0 16px 24px;
   }
-  .bridal-studio .bridal-arch {
-    top: 390px;
-    height: 590px;
-    bottom: auto;
+
+  .hero-dock {
+    border-radius: 20px;
+    padding: 12px;
   }
-  .bridal-studio .studio-headline {
-    font-size: clamp(2.85rem, 11vw, 3.9rem);
+
+  .hero-dock__actions {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .hero-dock__actions::-webkit-scrollbar {
+    display: none;
   }
 }
 
-@media (min-width: 1024px) and (max-width: 1199px) {
-  .bridal-studio .studio-grid {
-    padding-left: 28px;
-    padding-right: 28px;
-    grid-template-columns: minmax(0, 1fr) 330px minmax(0, 1fr);
-    gap: 14px;
+@media (max-width: 639px) {
+  .hero-heading {
+    font-size: clamp(2.65rem, 11.5vw, 3.45rem);
   }
-  .bridal-studio .studio-grid > div:nth-child(2) {
-    width: 330px;
-  }
-  .bridal-studio .studio-headline {
-    font-size: 3.45rem;
-  }
-  .bridal-studio .studio-portrait {
-    width: min(35vw, 410px);
+
+  .hero-copy {
+    font-size: 14px;
   }
 }
 
-@media (max-width: 720px) {
-  .bridal-studio {
-    padding-top: calc(var(--salon-header-h, 64px) + 22px);
-  }
-  .bridal-studio .studio-headline {
-    font-size: clamp(2.55rem, 10.6vw, 3.35rem);
-  }
-  .bridal-studio .studio-portrait {
-    margin-top: 14px;
-    width: min(94vw, 390px);
-  }
-  .bridal-studio .bridal-arch {
-    top: 350px;
-    height: 540px;
-  }
-}
-
-@media (min-width: 1024px) {
-  #main-content #top.bridal-studio {
-    --hero-height: max(860px, 100svh);
-    height: var(--hero-height);
-    padding-top: calc(var(--salon-header-h, 74px) + 34px);
-  }
-
-  .bridal-studio .studio-portrait {
-    width: min(38vw, 606px, calc((var(--hero-height) - var(--salon-header-h, 74px) - 22px) * 0.75));
+@media (prefers-reduced-motion: reduce) {
+  .bridal-studio .bride-prop-butterfly .wing {
+    animation: none;
   }
 }
