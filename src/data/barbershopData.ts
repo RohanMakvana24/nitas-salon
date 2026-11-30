@@ -39,7 +39,7 @@ export interface ServiceItem {
   priceNote: string;
   duration?: string;
   featuredOrangeCard?: boolean;
-  iconName: 'scissors' | 'scissors' | 'shield' | 'layers' | 'users' | 'compass';
+  iconName: 'scissors' | 'shield' | 'layers' | 'users' | 'compass';
 }
 
 export interface ReviewExcerpt {
@@ -124,81 +124,115 @@ export const SERVICE_ITEMS: ServiceItem[] = [
   {
     id: 'ladies-haircuts-styling',
     indexLabel: '01',
-    title: 'HAIR CUTS & BLOW-DRY STYLING',
+    title: 'Haircut & Styling',
     category: 'hair',
     description:
-      'Customised layer cuts, feather cuts, step cuts, curtain bangs, and bouncy salon blow-dry finishes shaped around your face and hair texture.',
+      'Basic, creative and bob haircuts, with blow-dries, straightening or tong styling.',
     evidenceBasis:
-      'Rajkot clients love effortless volume, clean split-end trims, and long-lasting blow-dry styling.',
-    priceNote: 'Confirm current rate via WhatsApp or Call',
-    duration: '40-55 mins',
+      'Salonist Hair menu.',
+    priceNote: 'Check current prices on Salonist',
     iconName: 'scissors',
   },
   {
     id: 'hair-color-keratin',
     indexLabel: '02',
-    title: 'HAIR COLOUR, BALAYAGE & KERATIN',
+    title: 'Hair Colouring',
     category: 'hair',
     description:
-      'Global hair colour, dimensional balayage, soft highlights, root touch-ups, keratin smoothing, and deep-nourishing hair spa rituals.',
+      'Global colour, highlights and root touch-ups, with Wella and Davines colour options.',
     evidenceBasis:
-      'Popular across Rajkot for ammonia-free shine, frizz control, and silky smooth texture.',
-    priceNote: 'Confirm current rate via WhatsApp or Call',
-    duration: '90-150 mins',
+      'Colour services listed in the salon menu.',
+    priceNote: 'Check current prices on Salonist',
     featuredOrangeCard: true,
     iconName: 'layers',
   },
   {
-    id: 'facials-skin-rituals',
+    id: 'hair-treatments-spa',
     indexLabel: '03',
-    title: 'LUXURY FACIALS & HYDRA GLOW',
-    category: 'skin',
-    description:
-      'Skin-type clean-ups, hydra-glow facials, brightening de-tan treatments, and relaxing facial massage for luminous, refreshed skin.',
-    evidenceBasis:
-      'Tailored skincare rituals designed for Rajkot weather, sun protection, and festive radiance.',
-    priceNote: 'Confirm current rate via WhatsApp or Call',
-    duration: '45-60 mins',
+    title: 'Hair Treatments & Spa',
+    category: 'hair',
+    description: 'Hair spa, deep conditioning, K18 repair, keratin smoothing and scalp care.',
+    evidenceBasis: 'Hair treatments listed in the salon menu.',
+    priceNote: 'Check current prices on Salonist',
     iconName: 'shield',
   },
   {
-    id: 'threading-waxing-care',
+    id: 'facials-skin-rituals',
     indexLabel: '04',
-    title: 'THREADING, WAXING & BODY CARE',
+    title: 'Skin Care & Facial',
     category: 'skin',
     description:
-      'Gentle precision eyebrow shaping, upper-lip & full-face threading, Rica & chocolate waxing, and soothing post-care hydration.',
+      'Customised facials and clean-ups, de-tan treatments, and Signature, Deluxe and Platinum HydraFacial options.',
     evidenceBasis:
-      'Hygienic single-use applicators and gentle techniques trusted for sensitive skin.',
-    priceNote: 'Confirm current rate via WhatsApp or Call',
-    duration: '25-45 mins',
-    iconName: 'scissors',
+      'Salonist Skin Care and HydraFacial menus.',
+    priceNote: 'Check current prices on Salonist',
+    iconName: 'shield',
   },
   {
     id: 'bridal-party-makeup',
     indexLabel: '05',
-    title: 'BRIDAL & PARTY MAKEUP STUDIO',
+    title: 'Bridal Makeup',
     category: 'bridal',
     description:
-      'HD and airbrush bridal makeup, sangeet & reception glam, floral bun & hair updo styling, plus traditional saree and dupatta draping.',
+      'Wedding-day makeup, with saree draping listed separately.',
     evidenceBasis:
-      'Camera-ready, sweat-resistant finishes crafted for Rajkot weddings, engagements, and festive nights.',
-    priceNote: 'Confirm current rate via WhatsApp or Call',
-    duration: '90-150 mins',
+      'Salonist Bridal Makeup and Cloth menus.',
+    priceNote: 'Check current prices on Salonist',
     iconName: 'users',
   },
   {
-    id: 'manicure-pedicure-nails',
+    id: 'party-professional-makeup',
     indexLabel: '06',
-    title: 'MANICURE, PEDICURE & NAIL ART',
+    title: 'Party & Professional Makeup',
+    category: 'bridal',
+    description: 'Makeup and hairstyling for events, with two options listed on Salonist.',
+    evidenceBasis: 'Service supplied in the updated salon brief.',
+    priceNote: 'Check current prices on Salonist',
+    iconName: 'users',
+  },
+  {
+    id: 'nail-care-nail-art',
+    indexLabel: '07',
+    title: 'Nail Care & Nail Art',
+    category: 'bridal',
+    description: 'Gel polish, nail art, and temporary, acrylic or gel extensions. Removal is also listed.',
+    evidenceBasis: 'Nail services listed in the salon menu.',
+    priceNote: 'Check current prices on Salonist',
+    iconName: 'compass',
+  },
+  {
+    id: 'manicure-pedicure-nails',
+    indexLabel: '08',
+    title: 'Manicure & Pedicure',
     category: 'bridal',
     description:
-      'Relaxing spa manicure & pedicure, cuticle care, long-wear gel polish, French tips, and custom bridal or festive nail art.',
+      'Express, essential, signature and premium manicures and pedicures.',
     evidenceBasis:
-      'Complete hand, foot, and nail pampering in a calm, hygienic ladies studio.',
-    priceNote: 'Confirm current rate via WhatsApp or Call',
-    duration: '45-60 mins',
+      'Salonist Hands and Feet menu.',
+    priceNote: 'Check current prices on Salonist',
     iconName: 'compass',
+  },
+  {
+    id: 'mens-grooming',
+    indexLabel: '09',
+    title: 'Men’s Grooming',
+    category: 'hair',
+    description: 'Barber haircuts, beard trims and shaping, clean shaves, beard colour and beard spa.',
+    evidenceBasis: 'Service supplied in the updated salon brief.',
+    priceNote: 'Check current prices on Salonist',
+    iconName: 'scissors',
+  },
+  {
+    id: 'threading-waxing-care',
+    indexLabel: '10',
+    title: 'Body Care & Waxing',
+    category: 'skin',
+    description:
+      'Lipo and roll-on waxing, body and back polishing, and body care treatments.',
+    evidenceBasis:
+      'Salonist Body Care menu.',
+    priceNote: 'Check current prices on Salonist',
+    iconName: 'scissors',
   },
 ];
 

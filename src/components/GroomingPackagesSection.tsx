@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Pricing6 from './ui/components-pricings-pricing-6';
-import { BRIDAL_EVENT_PLANS, SALON_CARE_PLANS } from '../data/salonPackages';
+import { PACKAGE_GROUPS } from '../data/salonPackages';
 import { useTheme } from '../hooks/useActivity';
 
 export const GroomingPackagesSection: React.FC = () => {
@@ -21,14 +21,9 @@ export const GroomingPackagesSection: React.FC = () => {
     >
       <div className="site-container mx-auto max-w-[1200px]">
         <Pricing6
-          eyebrow="Curated Experiences · Rajkot"
           title="Signature Packages"
-          subtitle="Curated hair, skin, nails, and bridal sessions tailored for everyday care, festive nights, and weddings."
-          individualsLabel="Salon & Hair"
-          teamsLabel="Bridal & Events"
-          defaultTab="individuals"
-          individualPlans={SALON_CARE_PLANS}
-          teamsPlans={BRIDAL_EVENT_PLANS}
+          subtitle="Explore what’s included in each bundle. To confirm current availability, open the salon’s listing and choose Packages."
+          groups={PACKAGE_GROUPS}
         />
       </div>
     </section>

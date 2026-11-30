@@ -1,780 +1,143 @@
-/* ==========================================================================
-   Our Services — Botanical Atelier Arch Folio System
-   Dual-theme parity (Warm Linen Light & Deep Forest Dark) using the exact
-   botanical luxury color tokens, zero-pill metadata, and concentric arches.
-   ========================================================================== */
-
-#services.atelier-services {
-  --svc-canvas: #181F18;
-  --svc-card: #212A21;
-  --svc-card-hover: #263126;
-  --svc-arch-bg: radial-gradient(ellipse at 50% 42%, rgba(115, 123, 76, 0.24) 0%, rgba(33, 42, 33, 0.35) 75%);
-  --svc-arch-border: rgba(185, 163, 106, 0.32);
-  --svc-arch-inner: rgba(163, 172, 150, 0.18);
-  --svc-ink: #F7F5EE;
-  --svc-muted: #A3AC96;
-  --svc-accent: #737B4C;
-  --svc-accent-dark: #394638;
-  --svc-brass: #B9A36A;
-  --svc-eyebrow: #B9A36A;
-  --svc-line: rgba(163, 172, 150, 0.2);
-  --svc-line-strong: rgba(185, 163, 106, 0.38);
-  --svc-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.55);
-  --svc-shadow-hover: 0 26px 52px -22px rgba(0, 0, 0, 0.68);
-  --svc-concierge-bg: #212A21;
-
-  position: relative;
-  overflow: hidden;
-  padding: clamp(72px, 8vw, 112px) 0;
-  background-color: var(--svc-canvas);
-  color: var(--svc-ink);
-  border-top: 1px solid var(--svc-line);
-  border-bottom: 1px solid var(--svc-line);
-  transition: background-color 0.35s ease, color 0.35s ease;
+#services.salon-services {
+  --service-ink: #f4eadc;
+  --service-muted: #b8a48d;
+  --service-gold: #e2ba7e;
+  --service-panel: #1b1510;
+  --service-line: #c9a16d30;
+  background: #0c0907;
+  border-color: var(--service-line);
 }
 
-html[data-theme='light'] #services.atelier-services {
-  --svc-canvas: #F7F5EE;
-  --svc-card: #FFFFFF;
-  --svc-card-hover: #FFFFFF;
-  --svc-arch-bg: radial-gradient(ellipse at 50% 38%, rgba(236, 233, 223, 0.95) 0%, rgba(247, 245, 238, 0.45) 76%);
-  --svc-arch-border: rgba(185, 163, 106, 0.48);
-  --svc-arch-inner: rgba(163, 172, 150, 0.34);
-  --svc-ink: #222420;
-  --svc-muted: #545A4F;
-  --svc-accent: #737B4C;
-  --svc-accent-dark: #394638;
-  --svc-brass: #B9A36A;
-  --svc-eyebrow: #79543C;
-  --svc-line: rgba(57, 70, 56, 0.14);
-  --svc-line-strong: rgba(115, 123, 76, 0.42);
-  --svc-shadow: 0 12px 32px -18px rgba(57, 70, 56, 0.14);
-  --svc-shadow-hover: 0 24px 48px -20px rgba(57, 70, 56, 0.22);
-  --svc-concierge-bg: #FFFFFF;
+html[data-theme='light'] #services.salon-services {
+  --service-ink: #232c3b;
+  --service-muted: #4b5563;
+  --service-gold: #363d49;
+  --service-panel: #fff;
+  --service-line: rgb(35 44 59 / 14%);
+  background: #f7f5ee;
 }
 
-.atelier-services__halo {
-  position: absolute;
-  top: -140px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(92vw, 960px);
-  height: 360px;
-  border-radius: 999px;
-  background: radial-gradient(ellipse at center, rgba(185, 163, 106, 0.12) 0%, transparent 70%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.atelier-services__container {
-  position: relative;
-  z-index: 2;
-}
-
-/* ==========================================================================
-   Section Header & Hairline Category Tabs
-   ========================================================================== */
-.atelier-services__header {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-  margin-bottom: clamp(40px, 5vw, 58px);
-}
-
-@media (min-width: 1024px) {
-  .atelier-services__header {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 36px;
-  }
-}
-
-.atelier-services__kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--svc-eyebrow);
-}
-
-.atelier-services__kicker-rule {
-  width: 28px;
-  height: 1px;
-  background-color: var(--svc-brass);
-  flex-shrink: 0;
-}
-
-.atelier-services__title {
-  margin: 0;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(2.65rem, 4.6vw, 4.15rem);
-  font-weight: 400;
-  line-height: 0.98;
-  letter-spacing: -0.02em;
-  color: var(--svc-ink);
-  text-wrap: balance;
-}
-
-.atelier-services__title em {
-  font-style: italic;
-  color: var(--svc-brass);
-}
-
-html[data-theme='light'] .atelier-services__title em {
-  color: var(--svc-accent);
-}
-
-.atelier-services__subtitle {
-  margin: 14px 0 0;
-  max-width: 48ch;
-  font-size: 14.5px;
-  line-height: 1.68;
-  color: var(--svc-muted);
-}
-
-/* Editorial Underline Filter Bar */
-.atelier-services__tabs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 26px;
-  border-bottom: 1px solid var(--svc-line);
-  padding-bottom: 2px;
-}
-
-.atelier-services__tab {
-  position: relative;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  min-height: 42px;
-  padding: 8px 0 11px;
-  border: 0;
-  background: transparent;
-  color: var(--svc-muted);
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color 0.18s ease;
-}
-
-.atelier-services__tab:hover,
-.atelier-services__tab[data-active='true'] {
-  color: var(--svc-ink);
-}
-
-.atelier-services__tab[data-active='true'] {
-  font-weight: 600;
-}
-
-.atelier-services__tab-count {
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--svc-eyebrow);
-  opacity: 0.82;
-}
-
-.atelier-services__tab-rule {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -3px;
-  height: 2px;
-  background-color: var(--svc-accent);
-}
-
-html[data-theme='dark'] .atelier-services__tab-rule {
-  background-color: var(--svc-brass);
-}
-
-.atelier-services__tab:focus-visible {
-  outline: 2px solid var(--svc-accent);
-  outline-offset: 4px;
-  border-radius: 4px;
-}
-
-/* ==========================================================================
-   Service Folio Grid & Card Architecture
-   ========================================================================== */
-.atelier-service-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 28px;
-  align-items: stretch;
-}
-
-@media (max-width: 1120px) {
-  .atelier-service-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-  }
-}
-
-.atelier-service-slot {
-  display: flex;
-  min-width: 0;
-}
-
-.atelier-service-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  border-radius: 26px;
-  border: 1px solid var(--svc-line);
-  background: var(--svc-card);
-  box-shadow: var(--svc-shadow);
-  padding: 20px 22px 22px;
-  overflow: hidden;
-  transition:
-    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.25s ease,
-    box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 0.25s ease;
-}
-
-@media (hover: hover) and (min-width: 768px) {
-  .atelier-service-card:hover {
-    transform: translateY(-5px);
-    border-color: var(--svc-line-strong);
-    box-shadow: var(--svc-shadow-hover);
-    background: var(--svc-card-hover);
-  }
-}
-
-/* Signature Featured Folio (Deep Forest Pine Couture Card in both themes) */
-.atelier-service-card[data-featured='true'] {
-  --svc-ink: #F7F5EE;
-  --svc-muted: #C9D1BC;
-  --svc-eyebrow: #B9A36A;
-  --svc-line: rgba(185, 163, 106, 0.26);
-  --svc-line-strong: rgba(185, 163, 106, 0.56);
-  --svc-arch-bg: radial-gradient(ellipse at 50% 38%, rgba(185, 163, 106, 0.24) 0%, rgba(33, 42, 33, 0.45) 75%);
-  --svc-arch-border: rgba(185, 163, 106, 0.48);
-  --svc-arch-inner: rgba(247, 245, 238, 0.16);
-
-  background: linear-gradient(165deg, #394638 0%, #242E24 100%);
-  border-color: rgba(185, 163, 106, 0.4);
-  box-shadow: 0 22px 46px -20px rgba(34, 36, 32, 0.45);
-}
-
-@media (hover: hover) and (min-width: 768px) {
-  .atelier-service-card[data-featured='true']:hover {
-    background: linear-gradient(165deg, #3F4E3E 0%, #273227 100%);
-    border-color: rgba(185, 163, 106, 0.65);
-  }
-}
-
-/* Card Top Metadata Bar (Unboxed, Zero-Pill) */
-.atelier-service-card__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--svc-line);
-}
-
-.atelier-service-card__index-wrap {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.atelier-service-card__index {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 22px;
-  font-style: italic;
-  font-weight: 600;
-  line-height: 1;
-  color: var(--svc-eyebrow);
-}
-
-.atelier-service-card__signature {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: #B9A36A;
-}
-
-.atelier-service-card__meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--svc-muted);
-}
-
-.atelier-service-card__icon {
-  display: inline-flex;
-  align-items: center;
-  color: var(--svc-eyebrow);
-}
-
-.atelier-service-card__dot {
-  color: var(--svc-brass);
-  opacity: 0.85;
-}
-
-/* Sculpted Botanical Double-Arch Alcove Stage */
-.atelier-service-card__stage {
-  position: relative;
-  height: 238px;
-  margin: 18px 0 6px;
-  flex-shrink: 0;
-}
-
-.atelier-service-card__arch {
-  position: absolute;
-  inset: 8px 18px 6px;
-  border-radius: 170px 170px 18px 18px;
-  border: 1px solid var(--svc-arch-border);
-  background: var(--svc-arch-bg);
-  transition: border-color 0.28s ease;
-}
-
-.atelier-service-card__arch-inner {
-  position: absolute;
-  inset: 7px;
-  border-radius: 162px 162px 13px 13px;
-  border: 1px solid var(--svc-arch-inner);
-  pointer-events: none;
-}
-
-.atelier-service-card:hover .atelier-service-card__arch {
-  border-color: var(--svc-brass);
-}
-
-.atelier-service-card__floor {
-  position: absolute;
-  bottom: 4px;
-  left: 26%;
-  right: 26%;
-  height: 14px;
-  border-radius: 50%;
-  background: rgba(34, 36, 32, 0.22);
-  filter: blur(7px);
-  z-index: 1;
-}
-
-.atelier-service-card__stage > img,
-.atelier-service-card__stage > .image-skeleton--figure {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 96%;
-  height: 236px;
-  object-fit: contain;
-  object-position: center bottom;
-  transform: translateX(-50%);
-  z-index: 2;
-  filter: drop-shadow(0 8px 10px rgba(34, 36, 32, 0.16));
-  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (hover: hover) and (min-width: 768px) {
-  .atelier-service-card:hover .atelier-service-card__stage > img {
-    transform: translateX(-50%) translateY(-6px) scale(1.035);
-  }
-}
-
-/* Card Editorial Body */
-.atelier-service-card__body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  padding-top: 14px;
-}
-
-.atelier-service-card__kicker {
-  margin: 0 0 6px;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--svc-eyebrow);
-}
-
-.atelier-service-card__title {
-  margin: 0 0 10px;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(1.5rem, 1.85vw, 1.85rem);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.012em;
-  color: var(--svc-ink);
-  text-wrap: balance;
-}
-
-.atelier-service-card__desc {
-  margin: 0 0 16px;
-  font-size: 13.5px;
-  line-height: 1.68;
-  color: var(--svc-muted);
-}
-
-/* Unboxed Highlights Row */
-.atelier-service-card__highlights {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: auto;
-  margin-bottom: 16px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--svc-ink);
-  opacity: 0.84;
-}
-
-/* Action Footer */
-.atelier-service-card__actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-top: 15px;
-  border-top: 1px solid var(--svc-line);
-}
-
-.atelier-service-card__cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--svc-ink);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: color 0.18s ease;
-}
-
-.atelier-service-card__cta:hover {
-  color: var(--svc-accent);
-}
-
-.atelier-service-card[data-featured='true'] .atelier-service-card__cta:hover {
-  color: #B9A36A;
-}
-
-.atelier-service-card__cta-orb {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 999px;
-  background-color: var(--svc-accent);
-  color: #FFFFFF;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
-}
-
-.atelier-service-card__cta:hover .atelier-service-card__cta-orb {
-  background-color: var(--svc-accent-dark);
-  transform: translate(2px, -2px);
-}
-
-.atelier-service-card[data-featured='true'] .atelier-service-card__cta-orb {
-  background-color: #B9A36A;
-  color: #222420;
-}
-
-.atelier-service-card[data-featured='true'] .atelier-service-card__cta:hover .atelier-service-card__cta-orb {
-  background-color: #F7F5EE;
-  color: #222420;
-}
-
-.atelier-service-card__call {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--svc-muted);
-  text-decoration: none;
-  padding-bottom: 2px;
-  border-bottom: 1px solid transparent;
-  white-space: nowrap;
-  transition: color 0.18s ease, border-color 0.18s ease;
-}
-
-.atelier-service-card__call:hover {
-  color: var(--svc-ink);
-  border-bottom-color: var(--svc-brass);
-}
-
-.atelier-service-card__actions a:focus-visible {
-  outline: 2px solid var(--svc-brass);
-  outline-offset: 4px;
-  border-radius: 4px;
-}
-
-/* ==========================================================================
-   Mobile Swipeable Card Deck (< 768px)
-   ========================================================================== */
+.salon-services__heading,
+.salon-services__consultation > div:first-child > p:first-child { color: var(--service-ink); }
+.salon-services__heading-accent { color: var(--service-gold); }
+.salon-services__consultation > div:first-child > p:last-child { color: var(--service-muted); }
+.salon-services__consultation { background: var(--service-panel); border-color: var(--service-line); }
+html[data-theme='light'] .service-character-card__arch { background: linear-gradient(145deg, #434C5E, #2E3440); }
+html[data-theme='light'] .service-character-card[data-featured='true'] .service-character-card__arch { background: linear-gradient(145deg, #363D49, #232C3B); }
+html[data-theme='light'] .service-character-card__signature { background: #232C3B; color: #F5F7FA; }
+#services .service-deck { column-gap: 30px; row-gap: 46px; padding-inline: 0; }
+.service-character-card { display: flex; flex-direction: column; height: 100%; isolation: isolate; }
+.service-character-card__stage { position: relative; height: 263px; flex-shrink: 0; z-index: 2; }
+.service-character-card__arch { position: absolute; inset: 25px 28px 9px; background: linear-gradient(145deg, #cfb28a, #ac8757); border-radius: 150px 150px 13px 13px; overflow: hidden; }
+.service-character-card__arch > span { position: absolute; top: 63px; left: -6px; right: -6px; text-align: center; font-family: var(--font-display); font-size: 58px; font-weight: 800; line-height: 1; letter-spacing: -.04em; color: #fff2d92b; transform: rotate(-9deg); }
+.service-character-card[data-featured='true'] .service-character-card__arch { background: linear-gradient(145deg, #e5be79, #b17c35); }
+.service-character-card__stage::before { content: ''; position: absolute; z-index: 2; bottom: -8px; left: 24%; right: 24%; height: 18px; background: #49301d30; border-radius: 50%; filter: blur(5px); }
+.service-character-card__stage::after { content: ''; position: absolute; left: 10px; right: 10px; height: 16px; bottom: -7px; background: var(--service-panel); border: 1px solid var(--service-line); border-radius: 50%; }
+.service-character-card__stage > img { position: absolute; left: 50%; bottom: -8px; width: 100%; height: 273px; object-fit: contain; object-position: center bottom; transform: translateX(-50%); z-index: 3; filter: drop-shadow(0 6px 4px #34200e20); transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
+.service-character-card__stage > .image-skeleton--figure { position: absolute; inset: auto auto -8px 50%; width: 100%; height: 273px; transform: translateX(-50%); z-index: 3; }
+.service-character-card__spark { position: absolute; top: 49px; right: 22px; display: grid; place-items: center; width: 33px; height: 33px; border-radius: 11px; border: 1px solid var(--service-line); color: var(--service-gold); background: var(--service-panel); transform: rotate(9deg); z-index: 4; }
+.service-character-card__signature { position: absolute; z-index: 4; left: 8px; top: 155px; background: #fff2d9; color: #805824; font-size: 6px; letter-spacing: .14em; font-weight: 600; padding: 9px; border-radius: 7px; transform: rotate(-7deg); box-shadow: 0 4px 18px #36210e15; }
+.service-character-card__body { position: relative; z-index: 1; display: flex; flex-direction: column; flex: 1; padding: 24px 25px 21px; border: 1px solid var(--service-line); border-radius: 19px; background: var(--service-panel); box-shadow: 0 8px 22px #00000009; }
+.service-character-card__eyebrow { display: flex; justify-content: space-between; align-items: center; color: var(--service-gold); font-size: 8px; letter-spacing: .2em; }
+.service-character-card__eyebrow > span:last-child { opacity: .7; }
+.service-character-card__body h3 { font-family: var(--font-display); font-size: clamp(23px, 2.1vw, 28px); line-height: 1.12; letter-spacing: -.035em; font-weight: 550; color: var(--service-ink); margin: 14px 0 12px; }
+.service-character-card__body > p { font-size: 11px; line-height: 1.85; color: var(--service-muted); margin-bottom: 17px; }
+.service-character-card__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; margin-bottom: 20px; }
+.service-character-card__tags > span { display: inline-block; font-size: 8px; line-height: 1.5; padding: 5px 8px; border: 1px solid var(--service-line); border-radius: 99px; color: var(--service-muted); }
+.service-character-card__actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 15px; border-top: 1px solid var(--service-line); }
+.service-character-card__actions > a:first-child { display: inline-flex; align-items: center; gap: 10px; font-weight: 650; font-size: 11px; color: var(--service-ink); }
+.service-character-card__actions > a:last-child { font-size: 8px; color: var(--service-muted); }
+.service-character-card__actions a:focus-visible { outline: 2px solid var(--service-gold); outline-offset: 5px; border-radius: 3px; }
+@media (hover: hover) and (min-width: 768px) { .service-character-card:hover .service-character-card__stage > img { transform: translateX(-50%) translateY(-5px); } }
 @media (max-width: 767px) {
-  .atelier-services__tabs {
-    gap: 4px 18px;
+  .service-deck-arrow {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid var(--service-line);
+    border-radius: 50%;
+    color: var(--service-ink);
+    cursor: pointer;
   }
 
-  .atelier-service-grid {
-    position: relative;
+  .service-deck-dot {
     display: grid;
-    grid-template-columns: 1fr;
-    padding: 4px 0 8px;
+    width: 15px;
+    height: 32px;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .service-deck-dot::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 100px;
+    background: var(--service-ink);
+    opacity: .32;
+    transition: opacity .25s ease;
+  }
+
+  .service-deck-dot[aria-pressed='true']::after { width: 13px; opacity: 1; }
+
+  #services .service-deck {
+    margin: 0;
+    padding: 8px 0 12px;
     gap: 0;
     perspective: 1200px;
     perspective-origin: 50% 45%;
-    touch-action: pan-y pinch-zoom;
+    transform-style: preserve-3d;
+    overflow: visible;
   }
-
-  .atelier-service-slot {
-    grid-area: 1 / 1;
+  #services .service-deck-card {
+    transform-style: preserve-3d;
     transform-origin: 50% 55%;
     transform:
       translate3d(
-        calc(var(--deck-position) * (100% + 26px) + var(--deck-drag, 0px)),
+        calc(var(--deck-position-override, var(--deck-position)) * (100% + 28px) + var(--deck-drag, 0px)),
         0px,
-        calc(var(--deck-depth) * -80px + var(--deck-drag-z, 0px))
+        calc(var(--deck-depth) * -90px + var(--deck-drag-z, 0px))
       )
-      rotateY(calc(var(--deck-position) * -18deg + var(--deck-drag-tilt, 0deg)))
-      scale(calc(1 - var(--deck-depth) * 0.07));
+      rotateY(calc(var(--deck-position-override, var(--deck-position)) * -22deg + var(--deck-drag-tilt, 0deg)))
+      scale(calc(1 - var(--deck-depth) * 0.08));
     opacity: var(--deck-opacity);
-    pointer-events: none;
-    visibility: hidden;
     transition:
-      transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 320ms ease;
+      transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 360ms ease;
     will-change: transform, opacity;
   }
-
-  .atelier-service-slot[data-visible='true'] {
-    visibility: visible;
-  }
-
-  .atelier-service-slot[data-pos='1'] {
+  #services .service-deck-card[data-pos='1'] {
     opacity: var(--deck-reveal-next, 0);
   }
-
-  .atelier-service-slot[data-pos='-1'] {
+  #services .service-deck-card[data-pos='-1'] {
     opacity: var(--deck-reveal-prev, 0);
   }
-
-  .atelier-service-slot[data-active='true'] {
+  #services .service-deck[data-two-cards='true'][data-drag-direction='previous'] .service-deck-card[data-pos='1'] {
+    --deck-position-override: -1;
+    opacity: var(--deck-reveal-prev, 0);
+  }
+  #services .service-deck-card[data-active='true'] {
     opacity: 1;
-    pointer-events: auto;
-    visibility: visible;
     cursor: grab;
   }
-
-  .atelier-service-grid[data-dragging='true'] .atelier-service-slot {
-    transition: none;
+  #services .service-deck-card[data-active='true'] .service-character-card__stage > img,
+  #services .service-deck-card[data-active='true'] .service-character-card__stage > .image-skeleton--figure {
+    transform: translateX(-50%) translateY(-4px) scale(1.03);
   }
-
-  .atelier-service-card {
-    padding: 18px 18px 20px;
-  }
-
-  .atelier-service-card__stage {
-    height: 220px;
-  }
-
-  .atelier-service-card__stage > img,
-  .atelier-service-card__stage > .image-skeleton--figure {
-    height: 218px;
-  }
+  #services .service-deck[data-dragging='true'] .service-deck-card { transition: none; }
+  #services .service-character-card { transform: none !important; }
+  .service-character-card__stage { height: 242px; }
+  .service-character-card__stage > img { height: 254px; }
+  .service-character-card__stage > .image-skeleton--figure { height: 254px; }
+  .service-character-card__arch { inset: 24px 22px 9px; }
+  .service-character-card__body { padding: 23px 22px 20px; }
+  .service-character-card__body h3 { font-size: 26px; }
+  .service-character-card__body > p { font-size: 11px; }
 }
-
-.atelier-services__mobile-nav {
-  display: none;
-  margin-top: 24px;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-}
-
-@media (max-width: 767px) {
-  .atelier-services__mobile-nav {
-    display: flex;
-  }
-}
-
-.atelier-services__mobile-controls {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.atelier-services__nav-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  border: 1px solid var(--svc-line-strong);
-  background: var(--svc-card);
-  color: var(--svc-ink);
-  cursor: pointer;
-  transition: border-color 0.18s ease, background-color 0.18s ease;
-}
-
-.atelier-services__nav-btn:hover {
-  border-color: var(--svc-accent);
-}
-
-.atelier-services__dots {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.atelier-services__dot {
-  height: 7px;
-  width: 7px;
-  border: 0;
-  border-radius: 999px;
-  background-color: var(--svc-line-strong);
-  cursor: pointer;
-  transition: width 0.25s ease, background-color 0.25s ease;
-}
-
-.atelier-services__dot[data-active='true'] {
-  width: 26px;
-  background-color: var(--svc-accent);
-}
-
-html[data-theme='dark'] .atelier-services__dot[data-active='true'] {
-  background-color: var(--svc-brass);
-}
-
-.atelier-services__mobile-hint {
-  margin: 0;
-  font-size: 10.5px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--svc-muted);
-}
-
-/* ==========================================================================
-   Bottom Editorial Consultation Banner
-   ========================================================================== */
-.atelier-services__concierge {
-  margin-top: clamp(40px, 5vw, 56px);
-  padding: clamp(24px, 3vw, 34px) clamp(22px, 3.2vw, 38px);
-  border-radius: 24px;
-  border: 1px solid var(--svc-line-strong);
-  background: var(--svc-concierge-bg);
-  box-shadow: var(--svc-shadow);
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-}
-
-@media (min-width: 1024px) {
-  .atelier-services__concierge {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 32px;
-  }
-}
-
-.atelier-services__concierge-copy {
-  max-width: 640px;
-}
-
-.atelier-services__concierge-eyebrow {
-  margin: 0 0 6px;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--svc-eyebrow);
-}
-
-.atelier-services__concierge-title {
-  margin: 0;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(1.5rem, 2.2vw, 2rem);
-  font-weight: 500;
-  line-height: 1.15;
-  color: var(--svc-ink);
-}
-
-.atelier-services__concierge-desc {
-  margin: 8px 0 0;
-  font-size: 13.5px;
-  line-height: 1.65;
-  color: var(--svc-muted);
-}
-
-.atelier-services__concierge-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  flex-shrink: 0;
-}
-
-.atelier-services__btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  min-height: 46px;
-  padding: 10px 24px;
-  border-radius: 999px;
-  background-color: #737B4C;
-  color: #FFFFFF;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-decoration: none;
-  white-space: nowrap;
-  box-shadow: 0 12px 26px -10px rgba(57, 70, 56, 0.36);
-  transition: background-color 0.2s ease, transform 0.2s ease;
-}
-
-.atelier-services__btn-primary:hover {
-  background-color: #394638;
-  transform: translateY(-1px);
-}
-
-.atelier-services__btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 46px;
-  padding: 10px 20px;
-  border-radius: 999px;
-  border: 1px solid var(--svc-line-strong);
-  background: transparent;
-  color: var(--svc-ink);
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
-}
-
-.atelier-services__btn-secondary:hover {
-  border-color: var(--svc-accent);
-  background-color: rgba(115, 123, 76, 0.08);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .atelier-service-card,
-  .atelier-service-card__stage > img,
-  .atelier-service-slot,
-  .atelier-service-card__cta-orb {
-    transition: none !important;
-  }
+  .service-character-card__stage > img,
+  #services .service-deck-card,
+  .service-deck-dot::after { transition: none; }
 }

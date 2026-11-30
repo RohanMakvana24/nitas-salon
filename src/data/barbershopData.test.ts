@@ -19,12 +19,13 @@ import {
   buildProductWhatsAppUrl,
 } from './barbershopData';
 
-test('filterServicesByCategory returns all 6 items for "all" and filters subsets accurately', () => {
+test('filterServicesByCategory returns all 10 items for "all" and filters subsets accurately', () => {
   const all = filterServicesByCategory(SERVICE_ITEMS, 'all');
-  assert.equal(all.length, 6);
+  assert.equal(all.length, 10);
 
   const hair = filterServicesByCategory(SERVICE_ITEMS, 'hair');
-  assert.equal(hair.length, 2);
+  assert.equal(hair.length, 4);
+  assert.ok(hair.some((s) => s.id === 'mens-grooming'));
   assert.ok(hair.every((s) => s.category === 'hair'));
 
   const skin = filterServicesByCategory(SERVICE_ITEMS, 'skin');
@@ -32,7 +33,7 @@ test('filterServicesByCategory returns all 6 items for "all" and filters subsets
   assert.ok(skin.every((s) => s.category === 'skin'));
 
   const bridal = filterServicesByCategory(SERVICE_ITEMS, 'bridal');
-  assert.equal(bridal.length, 2);
+  assert.equal(bridal.length, 4);
   assert.ok(bridal.every((s) => s.category === 'bridal'));
 });
 

@@ -21,10 +21,21 @@ export type Plan6 = {
   ctaLabel: string;
   ctaHref: string;
   featuredLabel?: string;
-  features: string[];
+  features: {
+    name: string;
+    quantity: number;
+    duration: string;
+    listedValue: string;
+  }[];
   footerNote?: string;
   footerDesc?: string;
   ctaDark?: boolean;
+};
+
+export type PricingGroup = {
+  id: string;
+  label: string;
+  plans: Plan6[];
 };
 
 const CARD_PALETTES: Record<
@@ -85,8 +96,6 @@ const CARD_PALETTES: Record<
     avatarColor: "green",
   },
 };
-
-type TabKey = "individuals" | "teams";
 
 function PlanCard({ plan }: { plan: Plan6 }) {
   const pal = CARD_PALETTES[plan.palette];
@@ -182,7 +191,7 @@ function PlanCard({ plan }: { plan: Plan6 }) {
             asChild
           >
             {isExternalHref ? (
-              <a href={plan.ctaHref} target="_blank" rel="noopener noreferrer">
+              <a href={plan.ctaHref} target="_blank" rel="noopener noreferrer" aria-label={`${plan.ctaLabel}: ${plan.name}`}>
                 {plan.ctaLabel}
               </a>
             ) : (
@@ -193,21 +202,26 @@ function PlanCard({ plan }: { plan: Plan6 }) {
       </div>
 
       <div className="flex flex-1 flex-col justify-between gap-5 px-2 pt-5 pb-1.5">
-        <ul className="space-y-2.5">
-          {plan.features.map((feature) => (
-            <li
-              key={feature}
-              className="flex items-start gap-2.5 text-sm leading-snug text-foreground"
-            >
-              <Check
-                className="mt-0.5 size-4 shrink-0 text-foreground/55"
-                strokeWidth={2}
-                aria-hidden="true"
-              />
-              <span>{feature}</span>
-            </li>
-          ))}
-        </ul>
+        <div>
+          <div className="flex justify-between gap-3 pb-2 text-xs font-medium text-muted-foreground">
+            <span>Included services</span>
+            <span>Listed value</span>
+          </div>
+          <ul aria-label="Included services" className="divide-y divide-border border-t border-border">
+            {plan.features.map(({ name, quantity, duration, listedValue }) => (
+              <li key={name} className="flex items-start gap-2 py-2 text-sm leading-snug text-foreground">
+                <Check className="mt-0.5 size-4 shrink-0 text-foreground/55" strokeWidth={2} aria-hidden="true" />
+                <div className="min-w-0 flex-1">
+                  <p>{name}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    Qty {quantity}{duration && ` · ${duration}`}
+                  </p>
+                </div>
+                <span className="shrink-0 tabular-nums">{listedValue}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
 
         {(plan.footerNote || plan.footerDesc) && (
           <div className="space-y-1 border-t border-border pt-3 px-1">
@@ -229,27 +243,19 @@ function PlanCard({ plan }: { plan: Plan6 }) {
 }
 
 export default function Pricing6({
-  individualPlans = [],
-  teamsPlans = [],
-  individualsLabel = "Salon & Hair",
-  teamsLabel = "Bridal & Events",
-  defaultTab = "individuals",
+  groups,
   eyebrow,
   title = "Signature Packages",
   subtitle = "Curated hair, skin, and bridal sessions tailored for everyday care, festive nights, and weddings.",
   headingId = "packages-heading",
 }: {
-  individualPlans?: Plan6[];
-  teamsPlans?: Plan6[];
-  individualsLabel?: string;
-  teamsLabel?: string;
-  defaultTab?: TabKey;
+  groups: PricingGroup[];
   eyebrow?: string;
   title?: string;
   subtitle?: string;
   headingId?: string;
 }) {
-  const [activeTab, setActiveTab] = useState<TabKey>(defaultTab);
+  const [activeGroup, setActiveGroup] = useState(groups[0]?.id);
   const [activeSlide, setActiveSlide] = useState(0);
   const sectionRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -258,7 +264,7 @@ export default function Pricing6({
   const inViewRef = useRef<boolean>(false);
   const reducedMotionRef = useRef<boolean>(false);
 
-  const plans = activeTab === "individuals" ? individualPlans : teamsPlans;
+  const plans = (groups.find((group) => group.id === activeGroup) ?? groups[0])?.plans ?? [];
 
   const apply3DScrollEffect = useCallback(() => {
     const track = trackRef.current;
@@ -289,10 +295,10 @@ export default function Pricing6({
         }
 
         // Subtle staggered 3D depth pitch as user scrolls vertically on desktop
-        const colOffset = idx - 1; // -1, 0, +1
+        const colOffset = (idx % 3) - 1;
         const pitchX = verticalOffset * 6.5;
         const yawY = -colOffset * Math.abs(verticalOffset) * 3.5;
-        const shiftY = verticalOffset * (14 + idx * 5);
+        const shiftY = verticalOffset * (14 + (idx % 3) * 5);
         const depthZ = -Math.abs(verticalOffset) * 24;
         const scale = 1 - Math.abs(verticalOffset) * 0.025;
 
@@ -412,10 +418,10 @@ export default function Pricing6({
       window.removeEventListener("resize", scheduleUpdate);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [apply3DScrollEffect, activeTab]);
+  }, [apply3DScrollEffect, activeGroup]);
 
-  const handleTabChange = (nextTab: TabKey) => {
-    setActiveTab(nextTab);
+  const handleGroupChange = (nextGroup: string) => {
+    setActiveGroup(nextGroup);
     setActiveSlide(0);
     if (trackRef.current) {
       trackRef.current.scrollTo({ left: 0, behavior: "auto" });
@@ -425,7 +431,7 @@ export default function Pricing6({
 
   return (
     <div ref={sectionRef} className="w-full space-y-8 md:space-y-10">
-      <div className="flex flex-col items-center text-center gap-5 sm:flex-row sm:items-end sm:justify-between sm:text-left">
+      <div className="flex flex-col items-center gap-5 text-center md:items-start md:text-left">
         <div className="space-y-2 max-w-2xl">
           {eyebrow && (
             <p className="font-mono text-xs uppercase tracking-[0.26em] text-muted-foreground">
@@ -445,24 +451,18 @@ export default function Pricing6({
         </div>
 
         <div
-          role="tablist"
+          role="group"
           aria-label="Package categories"
-          className="inline-flex w-fit shrink-0 items-center gap-1 rounded-full border border-border bg-muted p-1"
+          className="inline-flex max-w-full flex-wrap justify-center gap-1 rounded-2xl border border-border bg-muted p-1 md:justify-start"
         >
-          {(
-            [
-              ["individuals", individualsLabel],
-              ["teams", teamsLabel],
-            ] as [TabKey, string][]
-          ).map(([key, label]) => {
-            const isSelected = activeTab === key;
+          {groups.map(({ id, label }) => {
+            const isSelected = activeGroup === id;
             return (
               <button
-                key={key}
+                key={id}
                 type="button"
-                role="tab"
-                aria-selected={isSelected}
-                onClick={() => handleTabChange(key)}
+                aria-pressed={isSelected}
+                onClick={() => handleGroupChange(id)}
                 className={cn(
                   "min-h-[38px] cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium whitespace-nowrap shrink-0 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                   isSelected
@@ -477,6 +477,59 @@ export default function Pricing6({
         </div>
       </div>
 
+      {/* Carousel Controls & Slide Indicators (mobile/tablet only) */}
+      <div className="flex flex-col items-center gap-2 pt-1 sm:flex-row sm:justify-between lg:hidden">
+        <p className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground tabular-nums" aria-live="polite">
+          {activeSlide + 1} / {plans.length} · Swipe cards
+        </p>
+
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <div className="flex items-center gap-0.5">
+            {plans.map((plan, idx) => {
+              const isCurrent = idx === activeSlide;
+              return (
+                <button
+                  key={plan.id}
+                  type="button"
+                  aria-label={`View ${plan.name}`}
+                  aria-pressed={isCurrent}
+                  onClick={() => scrollToSlide(idx)}
+                  className="flex h-11 items-center justify-center px-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full"
+                >
+                  <span
+                    className={cn(
+                      "block h-2 rounded-full transition-all duration-200",
+                      isCurrent
+                        ? "w-5 bg-foreground"
+                        : "w-2 bg-foreground/25 hover:bg-foreground/45",
+                    )}
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => scrollToSlide(activeSlide - 1)}
+            disabled={activeSlide === 0}
+            aria-label="Previous package"
+            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-muted disabled:cursor-default disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <ChevronLeft className="size-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToSlide(activeSlide + 1)}
+            disabled={activeSlide >= plans.length - 1}
+            aria-label="Next package"
+            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-muted disabled:cursor-default disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <ChevronRight className="size-4" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
       {/* Full-bleed wrapper on mobile/tablet so cards snap dead-center with symmetric 3D side peeks */}
       <div className="relative -mx-[var(--site-gutter,20px)] lg:mx-0">
         <div
@@ -484,9 +537,9 @@ export default function Pricing6({
           aria-label="Salon packages"
           className={cn(
             "[--pkg-card-w:min(82vw,340px)] sm:[--pkg-card-w:400px] md:[--pkg-card-w:430px]",
-            "flex items-stretch gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory py-4",
+            "flex items-start gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory py-4",
             "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden overscroll-x-contain",
-            "lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:snap-none lg:py-2",
+            "lg:grid lg:grid-cols-3 lg:items-stretch lg:gap-6 lg:overflow-visible lg:snap-none lg:py-2",
           )}
         >
           <div
@@ -527,59 +580,6 @@ export default function Pricing6({
             aria-hidden="true"
             className="w-[max(0px,calc((100%-var(--pkg-card-w))/2-1rem))] sm:w-[max(0px,calc((100%-var(--pkg-card-w))/2-1.25rem))] shrink-0 lg:hidden"
           />
-        </div>
-      </div>
-
-      {/* Carousel Controls & Slide Indicators (mobile/tablet only) */}
-      <div className="flex items-center justify-between gap-4 pt-1 lg:hidden">
-        <p className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground tabular-nums">
-          0{activeSlide + 1} / 0{plans.length} · Swipe cards
-        </p>
-
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 mr-1">
-            {plans.map((plan, idx) => {
-              const isCurrent = idx === activeSlide;
-              return (
-                <button
-                  key={plan.id}
-                  type="button"
-                  aria-label={`View ${plan.name}`}
-                  aria-pressed={isCurrent}
-                  onClick={() => scrollToSlide(idx)}
-                  className="flex h-11 items-center justify-center px-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full"
-                >
-                  <span
-                    className={cn(
-                      "block h-2 rounded-full transition-all duration-200",
-                      isCurrent
-                        ? "w-7 bg-foreground"
-                        : "w-2 bg-foreground/25 hover:bg-foreground/45",
-                    )}
-                  />
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => scrollToSlide(activeSlide - 1)}
-            disabled={activeSlide === 0}
-            aria-label="Previous package"
-            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-muted disabled:cursor-default disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <ChevronLeft className="size-4" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollToSlide(activeSlide + 1)}
-            disabled={activeSlide >= plans.length - 1}
-            aria-label="Next package"
-            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-muted disabled:cursor-default disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <ChevronRight className="size-4" aria-hidden="true" />
-          </button>
         </div>
       </div>
     </div>
